@@ -1,0 +1,18 @@
+{
+  "name": "crm5-whatsapp-bridge",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CRM 5 — whatsapp-web.js köprüsü (QR oturum, yerel HTTP /send)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.34.2"
+  }
+}

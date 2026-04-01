@@ -1,0 +1,65 @@
+import type { GenelErpAyar, Wolvox9Ayar } from './entegrasyonTipleri'
+
+const KEY = 'crm5-entegrasyon-taslak-v1'
+
+export type EntegrasyonDepo = {
+  wolvox: Wolvox9Ayar
+  genelErp: GenelErpAyar
+  /** Connector id -> son kullanıcı notu */
+  notlar: Record<string, string>
+}
+
+export function varsayilanWolvox(): Wolvox9Ayar {
+  return {
+    temelUrl: '',
+    firmaKodu: '',
+    kullaniciKodu: '',
+    parolaYerTutucu: false,
+    stokSenkron: true,
+    fiyatSenkron: true,
+    cariSenkron: true,
+    siparisAktarim: true,
+    tahsilatAktarim: true,
+    faturaAktarim: true,
+    belgeSenkron: true,
+  }
+}
+
+export function varsayilanGenelErp(): GenelErpAyar {
+  return {
+    sistemAdi: '',
+    temelUrl: '',
+    authTipi: 'api_key',
+    webhookUrl: '',
+    notlar: '',
+  }
+}
+
+export function entegrasyonOku(): EntegrasyonDepo {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) {
+      return {
+        wolvox: varsayilanWolvox(),
+        genelErp: varsayilanGenelErp(),
+        notlar: {},
+      }
+    }
+    const p = JSON.parse(raw) as Partial<EntegrasyonDepo>
+    return {
+      wolvox: { ...varsayilanWolvox(), ...p.wolvox },
+      genelErp: { ...varsayilanGenelErp(), ...p.genelErp },
+      notlar: p.notlar && typeof p.notlar === 'object' ? p.notlar : {},
+    }
+  } catch {
+    return {
+      wolvox: varsayilanWolvox(),
+      genelErp: varsayilanGenelErp(),
+      notlar: {},
+    }
+  }
+}
+
+export function entegrasyonYaz(d: EntegrasyonDepo): void {
+  localStorage.setItem(KEY, JSON.stringify(d))
+}

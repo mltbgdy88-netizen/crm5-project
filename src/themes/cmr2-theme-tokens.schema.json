@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cmr2.local/schemas/theme-tokens.json",
+  "title": "CMR2 themes.json",
+  "type": "object",
+  "required": ["version", "defaultId", "themes"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "defaultId": { "type": "string", "minLength": 1 },
+    "themes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "colorScheme", "tokens"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string" },
+          "description": { "type": "string" },
+          "colorScheme": { "enum": ["dark", "light"] },
+          "svgGold": {
+            "type": "object",
+            "properties": {
+              "stop0": { "type": "string" },
+              "stop25": { "type": "string" },
+              "stop75": { "type": "string" },
+              "stop100": { "type": "string" },
+              "glow": { "type": "string" }
+            }
+          },
+          "texture": {
+            "type": "object",
+            "description": "İnce grain / overlay — CSS değişkenlerine yazılır (Aşama 2)",
+            "properties": {
+              "navGrainOpacity": { "type": "string" },
+              "kurGrainOpacity": { "type": "string" },
+              "cardOverlayOpacity": { "type": "string" }
+            }
+          },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

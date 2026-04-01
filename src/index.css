@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --color-crm-canvas: #f5f6f8;
+  --color-crm-surface: #ffffff;
+  --color-crm-border: #e6e9ef;
+  --color-crm-text: #323338;
+  --color-crm-muted: #676879;
+  --color-crm-accent: #c5e4e7;
+  --color-crm-accent-hover: #b0d9df;
+  --color-crm-mint-hero: #e8f5f6;
+  --color-crm-indigo: #5c67f2;
+}
+
+html {
+  color-scheme: light;
+}
+
+/* SaaS tema — Saas merkezinden (yerel) */
+html.theme-saas-notr {
+  --color-crm-mint-hero: #eef1f5;
+  --color-crm-accent: #b8d4e8;
+}
+
+html.theme-saas-koyu {
+  color-scheme: dark;
+  --color-crm-canvas: #0f1419;
+  --color-crm-surface: #1a2332;
+  --color-crm-border: #2d3a4d;
+  --color-crm-text: #e8eaed;
+  --color-crm-muted: #9aa0a6;
+  --color-crm-accent: #3d5a6e;
+  --color-crm-accent-hover: #4a6b82;
+  --color-crm-mint-hero: #1a2832;
+  --color-crm-indigo: #8b9cf4;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  font-family: var(--font-sans);
+  background: var(--color-crm-canvas);
+  color: var(--color-crm-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+

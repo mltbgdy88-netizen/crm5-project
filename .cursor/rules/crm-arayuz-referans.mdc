@@ -1,0 +1,36 @@
+---
+description: Mockup’lardan yalnızca şablon yerleşimi (layout); stil mevcut CRM tema
+alwaysApply: true
+---
+
+# Örnek arayüzler — sadece şablon yerleşimi
+
+Kullanıcı mockup veya referans görsel verdiğinde **yalnızca blokların sırası ve hizası** uygulanır. Renk paleti, doku, zeytin başlık, özel rozet renkleri vb. **kullanılmaz**; görünüm her zaman projedeki `crmUi` + `uiTema` / Tailwind token’ları ile kalır.
+
+## Liste / arşiv / stok tarzı sayfalar
+
+1. **Üst:** Sayfa başlığı + (varsa) sağda arama veya tek satırlık araç alanı  
+2. **Filtre şeridi:** Tarih / metin filtreleri bir satırda; birincil eylem (Sorgula vb.) **aynı şeritte**, genelde sağ uç  
+3. **Gövde:** Ana veri **tablo**; yatay taşma için `overflow-x-auto`  
+4. **Alt (isteğe bağlı):** Özet satırı veya toplamlar tablonun altında  
+5. **Köşe eylemler:** Sabit veya sağ-alt **ikincil düğme grubu** (yazdır, WhatsApp) — yerleşim olarak; stil `crmGhostBtn` / `crmPrimaryBtn`
+
+## Evrak / fiş / satış formu tarzı
+
+1. **Üst başlık alanı:** Sayfa adı (tek blok)  
+2. **Meta blok:** Fiş no, tarih, müşteri vb. — **etiket + değer** satırları veya kısa grid  
+3. **Kalem tablosu:** Ürün satırları ana alanı kaplar  
+4. **Özet:** Ara toplam / ödeme / toplam — tablonun altında, genelde sağa hizalı sütun mantığı  
+5. **Eylemler:** Formun altında veya sağ şeritte dikey/yatay düğme grubu
+
+## Yoğun grid (gruplu liste) tarzı
+
+- Üstte görünüm / filtre / sıralama **araç çubuğu**  
+- Solda dar **görünüm listesi** (isteğe bağlı)  
+- Ortada **grup başlığı satırı** + altında satırlar; grup daraltılabilir ise aynı yerleşim korunur  
+
+## Genel
+
+- Metin **Türkçe**; sayı ve tutar sütunları **sağa hizalı** (yerleşim kuralı)  
+- Mockup’taki renk, font ailesi, gölgelendirme, kağıt dokusu **bilinçli olarak taklit edilmez**  
+- Yeni ekran: önce bu iskeleti kur, sonra mevcut bileşen sınıflarıyla doldur
