@@ -119,6 +119,48 @@ export function YapayZekaPanel() {
 
   return (
     <div className="space-y-8">
+      <div className="rounded-2xl border border-crm-border bg-[color-mix(in_oklab,var(--color-crm-accent)_25%,var(--color-crm-surface))] p-6 shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-crm-surface text-crm-indigo shadow-inner ring-1 ring-crm-border">
+            <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" strokeWidth={1.25} stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+            </svg>
+          </div>
+          <div className="min-w-0 flex-1 space-y-3">
+            <div>
+              <h2 className="text-lg font-semibold text-crm-text">Sesli yardımcı (hazırlık)</h2>
+              <p className="mt-0.5 text-sm text-crm-muted">
+                Konuşmayı veya notları buraya düşün; ileride tek tuşla dinleme ve
+                yanıt için bağlanacak. Şimdilik metin notu ve örnek soruları
+                kullanabilirsiniz.
+              </p>
+            </div>
+            <textarea
+              className={`${crmInput} mt-0 min-h-[88px] resize-y`}
+              value={sesNot}
+              onChange={(e) => setSesNot(e.target.value)}
+              placeholder="Ses kaydından not veya komut taslağı…"
+            />
+            <div className="flex flex-wrap gap-2">
+              {[
+                'Bugün hangi teslimatlar var?',
+                'Açık tahsilat özeti',
+                'Düşük stoklu ürünler',
+              ].map((ornek) => (
+                <button
+                  key={ornek}
+                  type="button"
+                  className={crmGhostBtn}
+                  onClick={() => setSesNot(ornek)}
+                >
+                  {ornek}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div>
         <h1 className={crmPageTitle}>Yapay zeka operatör paneli</h1>
         <p className={crmPageDesc}>
@@ -371,19 +413,13 @@ export function YapayZekaPanel() {
 
       <div className={kutu}>
         <h2 className="text-base font-semibold text-crm-text">
-          Evraktan veri çıkarma / ses kaydından not
+          Evraktan veri çıkarma
         </h2>
         <p className="mt-2 text-sm text-crm-muted">
-          Tarayıcıda güvenli OCR veya ses transkripsiyonu için harici servis veya
-          kurumsal API anahtarı gerekir. Bu sürümde alan yalnızca planlama
-          amaçlıdır.
+          OCR ve otomatik ses yazısı için harici servis veya kurumsal API
+          anahtarı gerekir. Ses / not alanı sayfanın üstündeki yardımcı kutusunda;
+          burada yalnızca evrak gövdesi özeti kullanılır.
         </p>
-        <textarea
-          className={`${crmInput} mt-2 min-h-[72px]`}
-          value={sesNot}
-          onChange={(e) => setSesNot(e.target.value)}
-          placeholder="Ses kaydından not (manuel düşüm veya ileride API)"
-        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

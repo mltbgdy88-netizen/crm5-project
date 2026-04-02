@@ -2,6 +2,11 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCrm } from '../context/CrmContext'
 import {
+  musteriAcikBakiyeTahsisBilgi,
+  musteriTahsisToplami,
+  satisTahsisOzeti,
+} from '../application/finance/allocationBakiyeBilgi'
+import {
   cariLimitAsildiMi,
   musteriAcikBakiye,
   onayliTahsilatBugun,
@@ -38,6 +43,7 @@ export function Finans() {
     customers,
     satislar,
     tahsilatlar,
+    paymentAllocations,
     finansAyar,
     tahsilatEkle,
     finansTahsilatOnayla,
@@ -130,6 +136,48 @@ export function Finans() {
     })
   }, [musteriId, satislar])
 
+  const legacyAcikMusteri = musteriId
+    ? musteriAcikBakiye(satislar, tahsilatlar, musteriId)
+    : 0
+  const tahsisBilgiAcikMusteri = musteriId
+    ? musteriAcikBakiyeTahsisBilgi(
+        satislar,
+        tahsilatlar,
+        paymentAllocations,
+        musteriId,
+      )
+    : 0
+  const bakiyeFarkMusteri =
+    Math.round((tahsisBilgiAcikMusteri - legacyAcikMusteri) * 100) / 100
+
+  const musteriTahsisToplam = musteriId
+    ? musteriTahsisToplami(
+        satislar,
+        tahsilatlar,
+        paymentAllocations,
+        musteriId,
+      )
+    : 0
+
+  const secilenSatis = satisId
+    ? satislar.find((s) => s.id === satisId)
+    : undefined
+  const satisTahsis = secilenSatis
+    ? satisTahsisOzeti(secilenSatis, tahsilatlar, paymentAllocations)
+    : null
+  const satisLegacyKalan = secilenSatis
+    ? Math.max(
+        0,
+        Math.round(
+          (secilenSatis.genelToplam - secilenSatis.odenenTutar) * 100,
+        ) / 100,
+      )
+    : 0
+  const satisKalanFark =
+    satisTahsis !== null
+      ? Math.round((satisTahsis.kalanTahsis - satisLegacyKalan) * 100) / 100
+      : 0
+
   const siraliTahsilat = useMemo(
     () =>
       [...tahsilatlar].sort(
@@ -169,6 +217,14 @@ export function Finans() {
           Nakit akışı, tahsilat fişi, cari ekstre, onay eşiği ve hatırlatmalar —
           demo veri yerelde kalır.
         </p>
+        <div className="mt-3 rounded-xl border border-dashed border-crm-border bg-crm-canvas/90 px-4 py-3 text-xs leading-relaxed text-crm-muted">
+          <span className="font-semibold text-crm-text">
+            Tahsis karşılaştırması (salt okunur):
+          </span>{' '}
+          Aşağıda, mevcut cari bakiyesi ile siparişe bağlı ödeme tahsislerine göre
+          hesaplanan bilgi yan yana gösterilir. Tahsilat kaydı ve mahsup davranışı
+          değişmez.
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -394,19 +450,94 @@ export function Finans() {
               </select>
             </div>
             {musteriId && (
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-crm-muted">Açık bakiye:</span>
-                <span className="font-semibold tabular-nums">
-                  {tutarFormatla(
-                    musteriAcikBakiye(satislar, tahsilatlar, musteriId),
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="text-crm-muted">Açık bakiye (mevcut):</span>
+                  <span className="font-semibold tabular-nums">
+                    {tutarFormatla(legacyAcikMusteri)}
+                  </span>
+                  <Link
+                    className="text-[#237078] hover:underline"
+                    to={`/finans/ekstre/${musteriId}`}
+                  >
+                    Ekstre →
+                  </Link>
+                </div>
+                <div className="rounded-lg border border-crm-border bg-crm-surface px-3 py-2.5 text-xs shadow-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-crm-muted">
+                    Müşteri · tahsis ile kıyas (bilgi)
+                  </p>
+                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <p className="text-crm-muted">Mevcut cari (tüm onaylı tahsilat)</p>
+                      <p className="mt-0.5 text-sm font-semibold tabular-nums text-crm-text">
+                        {tutarFormatla(legacyAcikMusteri)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-crm-muted">
+                        Tahsis satırları (siparişe yazılan onaylı ödemeler)
+                      </p>
+                      <p className="mt-0.5 text-sm font-semibold tabular-nums text-crm-text">
+                        Kalan: {tutarFormatla(tahsisBilgiAcikMusteri)}
+                      </p>
+                    </div>
+                  </div>
+                  {Math.abs(bakiyeFarkMusteri) > 0.01 ? (
+                    <p className="mt-2 rounded-md border border-amber-200/80 bg-amber-50 px-2 py-1.5 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/25 dark:text-amber-100">
+                      Fark:{' '}
+                      <span className="font-semibold tabular-nums">
+                        {bakiyeFarkMusteri > 0 ? '+' : ''}
+                        {tutarFormatla(Math.abs(bakiyeFarkMusteri))}
+                      </span>{' '}
+                      (tahsis görünümü − mevcut). Genel cari ödemeler, onaysız
+                      fişler veya tahsis kaydı olmayan tahsilatlar bu farkı
+                      açıklayabilir.
+                    </p>
+                  ) : musteriTahsisToplam <= 0 ? (
+                    <p className="mt-2 text-crm-muted">
+                      Bu müşteri için onaylı tahsilata ait sipariş tahsisi yok;
+                      tahsis sütunu yalnızca satış toplamına göre kalanı gösterir.
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-crm-muted">
+                      Bu müşteri için iki bakış uyumlu (fark yok denecek kadar
+                      küçük).
+                    </p>
                   )}
-                </span>
-                <Link
-                  className="text-[#237078] hover:underline"
-                  to={`/finans/ekstre/${musteriId}`}
-                >
-                  Ekstre →
-                </Link>
+                </div>
+                {secilenSatis && satisTahsis ? (
+                  <div className="rounded-lg border border-crm-border bg-crm-canvas/60 px-3 py-2.5 text-xs">
+                    <p className="font-semibold text-crm-text">
+                      Seçili satış: {secilenSatis.satisNo}
+                    </p>
+                    <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <p className="text-crm-muted">Mevcut · kalan / ödeme</p>
+                        <p className="mt-0.5 font-medium tabular-nums text-crm-text">
+                          {tutarFormatla(satisLegacyKalan)} ·{' '}
+                          {ODME_LABEL[secilenSatis.odemeDurumu]}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-crm-muted">Tahsis · kalan / ödeme</p>
+                        <p className="mt-0.5 font-medium tabular-nums text-crm-text">
+                          {tutarFormatla(satisTahsis.kalanTahsis)} ·{' '}
+                          {ODME_LABEL[satisTahsis.odemeDurumuTahsis]}
+                        </p>
+                      </div>
+                    </div>
+                    {Math.abs(satisKalanFark) > 0.01 ? (
+                      <p className="mt-2 rounded-md border border-amber-200/80 bg-amber-50/90 px-2 py-1 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/25 dark:text-amber-100">
+                        Kalan tutar farkı:{' '}
+                        <span className="font-semibold tabular-nums">
+                          {satisKalanFark > 0 ? '+' : ''}
+                          {tutarFormatla(Math.abs(satisKalanFark))}
+                        </span>
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             )}
             <div>

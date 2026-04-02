@@ -417,6 +417,89 @@ export type Satis = {
   odemeDurumu: SatisOdemeDurumu
 }
 
+/** Satış siparişi kaynağı (shadow SalesOrder ile eşleşir). */
+export type SalesOrderSource = 'manuel' | 'hizli_satis' | 'whatsapp'
+
+/** Sipariş satırı; TeklifKalem ile aynı alan seti (gölge senkron). */
+export type SalesOrderLine = {
+  id: string
+  urunId: string
+  miktar: number
+  birimFiyat: number
+  iskontoYuzde: number
+  manuelFiyat: boolean
+  satirNotu: string
+}
+
+/**
+ * Birinci sınıf sipariş omurgası (gölge yazım).
+ * `legacySatisId` mevcut Satis.id ile bire bir eşlenir.
+ */
+export type SalesOrder = {
+  id: string
+  legacySatisId: string
+  source: SalesOrderSource
+  createdAt: string
+  musteriId: string
+  teklifId: string | null
+  satisNo: string
+  kalemler: SalesOrderLine[]
+  genelIskontoYuzde: number
+  kdvOrani: number
+  araToplam: number
+  kdvTutari: number
+  genelToplam: number
+}
+
+/** Sipariş satırı stok rezervi (taahhüt; fiili stok hareketi değil). */
+export type StockReservationDurum = 'aktif' | 'tuketildi' | 'serbest'
+
+export type StockReservation = {
+  id: string
+  salesOrderId: string
+  salesOrderLineId: string
+  urunId: string
+  miktar: number
+  durum: StockReservationDurum
+  createdAt: string
+}
+
+/** Teslim / sevk belgesi yaşam durumu */
+export type DeliveryNoteStatus =
+  | 'taslak'
+  | 'hazir'
+  | 'yolda'
+  | 'teslim_edildi'
+  | 'iptal'
+
+export type DeliveryNoteLine = {
+  id: string
+  salesOrderLineId: string
+  urunId: string
+  miktar: number
+  aciklama: string
+}
+
+/** Siparişe bağlı teslim fişi omurgası (gölge; Aşama A sadece model). */
+export type DeliveryNote = {
+  id: string
+  deliveryNo: string
+  salesOrderId: string
+  legacySatisId: string
+  /** İlgili depo iş emri; henüz bağlanmadan null kalabilir. */
+  depoIsEmriId: string | null
+  status: DeliveryNoteStatus
+  createdAt: string
+  plannedAt: string
+  deliveredAt: string
+  deliveredBy: string
+  recipientName: string
+  proofNote: string
+  proofPhotoDataUrl: string
+  proofSignDataUrl: string
+  lines: DeliveryNoteLine[]
+}
+
 export type TahsilatKanali =
   | 'nakit'
   | 'havale'
@@ -445,6 +528,19 @@ export type TahsilatFisi = {
   onayDurumu: TahsilatOnayDurumu
   yonlendirmeUrl: string
   odemeLinkiKullanildi: boolean
+}
+
+/** Tahsilatın siparişlere dağıtılmış satırı (çoklu mahsup omurgası). */
+export type PaymentAllocation = {
+  id: string
+  tahsilatId: string
+  salesOrderId: string
+  /** Geçiş köprüsü: mevcut Satis.id ile ilişki. */
+  legacySatisId: string | null
+  allocatedAmount: number
+  createdAt: string
+  note: string
+  source: 'legacy_auto' | 'manual' | 'rule'
 }
 
 export const TAHSILAT_KANAL_LABEL: Record<TahsilatKanali, string> = {
@@ -655,7 +751,18 @@ export const GOREV_TUR_LABEL: Record<GorevTur, string> = {
   otomatik_vade: 'Vade / tahsilat',
 }
 
+/** Kök veri meta bilgisi (şema sürümü, kiracı, şube). */
+export type CrmDataMeta = {
+  /** Persistence şema sürümü; migrasyon zinciri bunu artırır. */
+  schemaVersion: number
+  /** Yerel tek kiracı için sabit varsayılan; ileride auth ile değişebilir. */
+  tenantId: string
+  /** Opsiyonel şube; çok şubeli senaryoda kullanılır. */
+  branchId: string | null
+}
+
 export type CrmData = {
+  meta: CrmDataMeta
   companies: Company[]
   customers: Musteri[]
   contacts: Contact[]
@@ -667,6 +774,14 @@ export type CrmData = {
   teklifSablonlari: TeklifSablon[]
   teklifler: Teklif[]
   satislar: Satis[]
+  /** Tekliften / ileride hızlı satış vb. ile oluşan gölge siparişler */
+  salesOrders: SalesOrder[]
+  /** Satır bazlı stok ayırma (gölge; stokMiktar / hareket dokunulmaz) */
+  stockReservations: StockReservation[]
+  /** Teslim / sevk belgeleri */
+  deliveryNotes: DeliveryNote[]
+  /** Tahsilatların siparişlere dağıtımı (çoklu mahsup omurgası) */
+  paymentAllocations: PaymentAllocation[]
   satisHedefleri: SatisHedefi[]
   belgeAyar: BelgeNumaraAyar
   tahsilatlar: TahsilatFisi[]

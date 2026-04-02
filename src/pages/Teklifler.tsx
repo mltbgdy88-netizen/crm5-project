@@ -5,14 +5,13 @@ import { TEKLIF_DURUM_LABEL } from '../types'
 import {
   crmInput,
   crmLabel,
-  crmPageDesc,
-  crmPageTitle,
   crmPrimaryBtn,
   crmTableHead,
   crmTableWrap,
   crmTextDanger,
 } from '../ui/crmUi'
 import { Modal } from '../components/Modal'
+import { PageShell } from '../components/PageShell'
 import { tutarFormatla } from '../lib/format'
 import { kdvBol, teklifAraToplamKdvHaric } from '../lib/teklifHesap'
 
@@ -49,61 +48,60 @@ export function Teklifler() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className={crmPageTitle}>Teklifler</h1>
-          <p className={crmPageDesc}>
-            Hızlı teklif, sepet, iskonto, şablon, onay ve satışa dönüşüm. Belge
-            numarası:{" "}
-            <button
-              type="button"
-              className="font-medium text-[#237078] underline"
-              onClick={() => setAyarModal(true)}
-            >
-              {belgeAyar.teklifOnek}-{belgeAyar.yil}-*****
-            </button>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-2">
+    <PageShell
+      kicker="Satış"
+      title="Teklif ve hızlı satış"
+      description={
+        <>
+          Sepet, iskonto ve satışa dönüşüm. Belge no:{' '}
           <button
             type="button"
-            className="rounded-lg border border-crm-border bg-white px-3 py-2 text-sm font-medium text-crm-text shadow-sm"
-            onClick={() => setSablModal(true)}
+            className="font-medium text-[#237078] underline"
+            onClick={() => setAyarModal(true)}
           >
-            Şablon kaydet…
+            {belgeAyar.teklifOnek}-{belgeAyar.yil}-*****
           </button>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-crm-border bg-crm-surface p-4 shadow-sm">
-        <div className="min-w-[220px] flex-1">
-          <label className={crmLabel}>Müşteri (sihirbaz — hızlı teklif)</label>
-          <select
-            className={crmInput}
-            value={musteriSecim}
-            onChange={(e) => setMusteriSecim(e.target.value)}
-          >
-            <option value="">— Müşteri seçin —</option>
-            {[...customers]
-              .sort((a, b) => a.unvan.localeCompare(b.unvan, 'tr'))
-              .map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.unvan}
-                </option>
-              ))}
-          </select>
-        </div>
+        </>
+      }
+      actions={
         <button
           type="button"
-          disabled={!musteriSecim}
-          onClick={hizliTeklif}
-          className={`${crmPrimaryBtn}${musteriSecim ? '' : ' opacity-50'}`}
+          className="rounded-lg border border-crm-border bg-crm-surface px-3 py-2 text-sm font-medium text-crm-text shadow-sm"
+          onClick={() => setSablModal(true)}
         >
-          Hızlı teklif oluştur
+          Şablon kaydet…
         </button>
-      </div>
-
+      }
+      toolbar={
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-[220px] flex-1">
+            <label className={crmLabel}>Müşteri</label>
+            <select
+              className={crmInput}
+              value={musteriSecim}
+              onChange={(e) => setMusteriSecim(e.target.value)}
+            >
+              <option value="">Seçin</option>
+              {[...customers]
+                .sort((a, b) => a.unvan.localeCompare(b.unvan, 'tr'))
+                .map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.unvan}
+                  </option>
+                ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            disabled={!musteriSecim}
+            onClick={hizliTeklif}
+            className={`${crmPrimaryBtn}${musteriSecim ? '' : ' opacity-50'}`}
+          >
+            Yeni teklif
+          </button>
+        </div>
+      }
+    >
       <div className={crmTableWrap}>
         <table className="w-full text-left text-sm">
           <thead>
@@ -268,6 +266,6 @@ export function Teklifler() {
           </button>
         </form>
       </Modal>
-    </div>
+    </PageShell>
   )
 }

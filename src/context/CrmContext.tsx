@@ -62,6 +62,12 @@ import {
   uygulaVadeGecikmeGorevleri,
 } from '../lib/gorevOtomatik'
 import { sonrakiTahsilatNo } from '../lib/tahsilatBelge'
+import {
+  salesOrderFromSatis,
+  syncSalesOrderShadowFromSatis,
+} from '../application/siparis/salesOrderShadow'
+import { buildDeliveryNoteOnTeslimFisi } from '../application/siparis/deliveryNoteShadow'
+import { syncStockReservationsForSalesOrder } from '../application/siparis/stockReservationSync'
 import { kdvBol, teklifAraToplamKdvHaric } from '../lib/teklifHesap'
 import type {
   BelgeNumaraAyar,
@@ -70,6 +76,7 @@ import type {
   CrmData,
   Deal,
   DealStage,
+  DeliveryNote,
   DepoAyar,
   DepoIsEmri,
   FinansAyar,
@@ -79,6 +86,9 @@ import type {
   MusteriHareket,
   MusteriOzet,
   OnayAdimDurum,
+  PaymentAllocation,
+  SalesOrder,
+  StockReservation,
   Satis,
   SatisHedefi,
   TahsilatFisi,
@@ -228,6 +238,14 @@ type CrmContextValue = {
   teklifSablonlari: TeklifSablon[]
   teklifler: Teklif[]
   satislar: Satis[]
+  /** Salt okunur gölge sipariş omurgası (yazma API’si yok). */
+  salesOrders: SalesOrder[]
+  /** Salt okunur stok rezerv gölgesi (yazma API’si yok). */
+  stockReservations: StockReservation[]
+  /** Salt okunur teslim fişi gölgesi (yazma API'si yok). */
+  deliveryNotes: DeliveryNote[]
+  /** Salt okunur tahsilat dağıtım gölgesi (yazma API'si yok). */
+  paymentAllocations: PaymentAllocation[]
   satisHedefleri: SatisHedefi[]
   tahsilatlar: TahsilatFisi[]
   finansAyar: FinansAyar
@@ -1083,6 +1101,8 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         odemeDurumu: 'bekliyor',
       }
       sonuc = satis
+      const salesOrderId = newId()
+      const salesOrderShadow = salesOrderFromSatis(satis, 'manuel', salesOrderId)
       let ekTeklifTakip: Gorev[] = []
       const teklifler = d.teklifler.map((t) => {
         if (t.id !== teklifId) return t
@@ -1095,9 +1115,26 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         return yeni
       })
       const yeniSatislar = [...d.satislar, satis]
+      const yeniSalesOrders = [...d.salesOrders, salesOrderShadow]
+      const yeniRezervler: StockReservation[] = salesOrderShadow.kalemler.map(
+        (line) => ({
+          id: newId(),
+          salesOrderId: salesOrderShadow.id,
+          salesOrderLineId: line.id,
+          urunId: line.urunId,
+          miktar: line.miktar,
+          durum: 'aktif' as const,
+          createdAt: now,
+        }),
+      )
+      const yeniStockReservations = [
+        ...d.stockReservations,
+        ...yeniRezervler,
+      ]
       const dDepo: CrmData = {
         ...d,
         satislar: yeniSatislar,
+        salesOrders: yeniSalesOrders,
         depoIslemleri: d.depoIslemleri ?? [],
         depoAyar: d.depoAyar ?? varsayilanDepoAyar(),
       }
@@ -1140,6 +1177,8 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         belgeAyar: ayar,
         teklifler,
         satislar: yeniSatislar,
+        salesOrders: yeniSalesOrders,
+        stockReservations: yeniStockReservations,
         customers,
         depoIslemleri,
         depoAyar: depoAyarNext,
@@ -1169,10 +1208,36 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           odemeDurumu: odemeDurumuHesapla(merged),
         }
       })
+      const guncelSatis = satislar.find((s) => s.id === id)
+      let mergedOrder: SalesOrder | undefined
+      const salesOrders =
+        guncelSatis &&
+        d.salesOrders.some((o) => o.legacySatisId === id)
+          ? d.salesOrders.map((o) => {
+              if (o.legacySatisId !== id) return o
+              mergedOrder = syncSalesOrderShadowFromSatis(o, guncelSatis)
+              return mergedOrder
+            })
+          : d.salesOrders
+      const nowIso = new Date().toISOString()
+      const stockReservations = mergedOrder
+        ? syncStockReservationsForSalesOrder(
+            d.stockReservations,
+            mergedOrder,
+            nowIso,
+            newId,
+          )
+        : d.stockReservations
       const customers = musteriId
         ? musteriFinansOzetGuncelle({ ...d, satislar }, musteriId)
         : d.customers
-      const dOut = { ...d, satislar, customers }
+      const dOut = {
+        ...d,
+        satislar,
+        salesOrders,
+        stockReservations,
+        customers,
+      }
       return {
         ...dOut,
         gorevler: vadeGorevleriyleBirlestir(dOut, []),
@@ -1261,11 +1326,29 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           onayDurumu === 'onaylandi' ? now : undefined,
         )
         created = row
+        let paymentAllocations = d.paymentAllocations
+        if (input.satisId) {
+          const so = d.salesOrders.find((o) => o.legacySatisId === input.satisId)
+          if (so) {
+            const alloc: PaymentAllocation = {
+              id: newId(),
+              tahsilatId: row.id,
+              salesOrderId: so.id,
+              legacySatisId: input.satisId,
+              allocatedAmount: tutar,
+              createdAt: now,
+              note: '',
+              source: 'legacy_auto',
+            }
+            paymentAllocations = [...d.paymentAllocations, alloc]
+          }
+        }
         const dOut = {
           ...d,
           finansAyar: finansAyarNext,
           satislar,
           tahsilatlar,
+          paymentAllocations,
           customers,
         }
         return {
@@ -1465,7 +1548,105 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         )
         if (mg) ekGorev = [mg]
       }
-      const dOut = { ...d, depoIslemleri, depoAyar: depoAyarOut }
+      let deliveryNotes = d.deliveryNotes
+      const teslimEmr = teslimSonrasiEmir
+      if (
+        teslimEmr &&
+        (teslimEmr.teslimFisNo ?? '').trim() &&
+        !deliveryNotes.some((n) => n.depoIsEmriId === teslimEmr.id)
+      ) {
+        const satisT = d.satislar.find((s) => s.id === teslimEmr.satisId)
+        const so = d.salesOrders.find(
+          (o) => o.legacySatisId === teslimEmr.satisId,
+        )
+        const note = buildDeliveryNoteOnTeslimFisi(
+          teslimEmr,
+          satisT,
+          so?.id ?? '',
+          nowIso,
+          newId,
+        )
+        if (note) {
+          deliveryNotes = [...d.deliveryNotes, note]
+        }
+      }
+      let stockReservations = d.stockReservations
+      if (teslimEmr) {
+        const ilgiliNotlar = deliveryNotes.filter(
+          (n) =>
+            n.depoIsEmriId === teslimEmr.id ||
+            n.legacySatisId === teslimEmr.satisId,
+        )
+        if (ilgiliNotlar.length > 0) {
+          const hedefSalesOrderIdler = new Set(
+            ilgiliNotlar
+              .map((n) => (n.salesOrderId ?? '').trim())
+              .filter((x) => x.length > 0),
+          )
+          if (hedefSalesOrderIdler.size === 0) {
+            for (const so of d.salesOrders) {
+              if (so.legacySatisId === teslimEmr.satisId) {
+                hedefSalesOrderIdler.add(so.id)
+              }
+            }
+          }
+          if (hedefSalesOrderIdler.size > 0) {
+            stockReservations = d.stockReservations.map((r) =>
+              r.durum === 'aktif' && hedefSalesOrderIdler.has(r.salesOrderId)
+                ? { ...r, durum: 'tuketildi' as const }
+                : r,
+            )
+          }
+        }
+      }
+      let urunler = d.urunler
+      if (teslimEmr) {
+        const noteForStock = deliveryNotes.find(
+          (n) =>
+            n.depoIsEmriId === teslimEmr.id ||
+            n.legacySatisId === teslimEmr.satisId,
+        )
+        const satisForStock = d.satislar.find((s) => s.id === teslimEmr.satisId)
+        if (noteForStock && satisForStock) {
+          const marker = `Teslim fişi stok çıkışı: ${noteForStock.deliveryNo}`
+          const miktarByUrun = new Map<string, number>()
+          for (const k of satisForStock.kalemler) {
+            const miktar = Number(k.miktar)
+            if (!k.urunId || !Number.isFinite(miktar) || miktar <= 0) continue
+            miktarByUrun.set(k.urunId, (miktarByUrun.get(k.urunId) ?? 0) + miktar)
+          }
+          let dStok = { ...d, urunler }
+          for (const [urunId, miktar] of miktarByUrun.entries()) {
+            const u = dStok.urunler.find((x) => x.id === urunId)
+            if (!u) continue
+            const zatenVar = (u.kartGecmisi ?? []).some(
+              (h) => h.tur === 'cikis' && h.aciklama === marker,
+            )
+            if (zatenVar) continue
+            dStok = urunStokIslemData(
+              dStok,
+              urunId,
+              {
+                tur: 'cikis',
+                miktar,
+                depoKodu: teslimEmr.depoFisNo,
+                aciklama: marker,
+              },
+              newId,
+              nowIso,
+            )
+          }
+          urunler = dStok.urunler
+        }
+      }
+      const dOut = {
+        ...d,
+        depoIslemleri,
+        depoAyar: depoAyarOut,
+        deliveryNotes,
+        stockReservations,
+        urunler,
+      }
       return {
         ...dOut,
         gorevler: vadeGorevleriyleBirlestir(dOut, ekGorev),
@@ -1529,6 +1710,10 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       teklifSablonlari: data.teklifSablonlari,
       teklifler: data.teklifler,
       satislar: data.satislar,
+      salesOrders: data.salesOrders ?? [],
+      stockReservations: data.stockReservations ?? [],
+      deliveryNotes: data.deliveryNotes ?? [],
+      paymentAllocations: data.paymentAllocations ?? [],
       satisHedefleri: data.satisHedefleri,
       tahsilatlar: data.tahsilatlar,
       finansAyar: data.finansAyar,

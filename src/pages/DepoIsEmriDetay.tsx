@@ -41,6 +41,7 @@ export function DepoIsEmriDetay() {
     depoIslemleri,
     depoAyar,
     satislar,
+    deliveryNotes,
     customers,
     urunler,
     updateDepoIsEmri,
@@ -54,6 +55,14 @@ export function DepoIsEmriDetay() {
     : undefined
   const urunById = (i: string | null) =>
     i ? urunler.find((u) => u.id === i) : undefined
+  const deliveryNote = emir
+    ? deliveryNotes
+        .filter((n) => n.depoIsEmriId === emir.id)
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        )[0]
+    : undefined
 
   const [yerel, setYerel] = useState<Partial<DepoIsEmri>>({})
 
@@ -294,6 +303,12 @@ export function DepoIsEmriDetay() {
             : ''}
         </p>
       )}
+      <p className="text-sm text-crm-muted">
+        DeliveryNote (gölge):{' '}
+        {deliveryNote
+          ? `${deliveryNote.deliveryNo} · ${deliveryNote.status} · ${tarihFormatla(deliveryNote.createdAt)}${deliveryNote.deliveredAt ? ` · teslim ${tarihFormatla(deliveryNote.deliveredAt)}` : ''} · ${deliveryNote.lines.length} satır`
+          : 'kayıt yok'}
+      </p>
     </div>
   )
 }

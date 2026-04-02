@@ -8,6 +8,10 @@ import type {
   UrunHareketTur,
   UrunVaryant,
 } from '../types'
+import {
+  kullanilabilirStokHesapla,
+  rezervFizikselStokuAsiyor,
+} from '../application/inventory/kullanilabilirStok'
 import { urunKritikAltinda, urunToplamStok } from '../lib/urunYardim'
 import { normalizeUrun } from '../lib/urunNormalize'
 import {
@@ -151,6 +155,7 @@ export function Urunler() {
     deleteFiyatTipi,
     addKategoriFiyat,
     deleteKategoriFiyat,
+    stockReservations,
   } = useCrm()
 
   const [modal, setModal] = useState(false)
@@ -216,6 +221,16 @@ export function Urunler() {
     () => urunler.filter(urunKritikAltinda).length,
     [urunler],
   )
+
+  /** Ürün id → aktif rezerv miktar toplamı (bilgi; stoktan düşülmez). */
+  const rezervMiktarUrunBazinda = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const r of stockReservations) {
+      if (r.durum !== 'aktif') continue
+      m.set(r.urunId, (m.get(r.urunId) ?? 0) + r.miktar)
+    }
+    return m
+  }, [stockReservations])
 
   function acYeni() {
     setDuzenleId(null)
@@ -470,6 +485,8 @@ export function Urunler() {
             Yapı malzemesi / toptan / saha için stok, raf, varyant, depo dağılımı,
             hızlı arama, WhatsApp ile stok–fiyat mesajı, grup ve müşteri-tipine göre
             fiyat, toplu liste ve tip fiyat güncelleme, CSV–JSON–XML aktarım.
+            Stok sütununda rezerv ve kullanılabilir satırları yalnızca bilgi
+            amaçlıdır; fiziksel stok alanı değişmez.
           </p>
         </div>
         <button type="button" onClick={acYeni} className={crmPrimaryBtn}>
@@ -643,6 +660,9 @@ export function Urunler() {
             ) : (
               filtreliAgac.map(({ u, depth }) => {
                 const st = urunToplamStok(u)
+                const rezBilgi = rezervMiktarUrunBazinda.get(u.id) ?? 0
+                const kulBilgi = kullanilabilirStokHesapla(st, rezBilgi)
+                const rezAsim = rezervFizikselStokuAsiyor(st, rezBilgi)
                 const krit = urunKritikAltinda(u)
                 const depoSay = (u.stokDepolar ?? []).filter((d) => d.depoKodu).length
                 return (
@@ -679,11 +699,29 @@ export function Urunler() {
                       {u.rafKodu || '—'}
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums">
-                      {st} {u.birim}
-                      {krit && (
-                        <span className="ml-1 text-xs font-medium text-red-600">
-                          !
-                        </span>
+                      <div>
+                        {st} {u.birim}
+                        {krit && (
+                          <span className="ml-1 text-xs font-medium text-red-600">
+                            !
+                          </span>
+                        )}
+                      </div>
+                      {rezBilgi > 0 && (
+                        <div className="mt-0.5 space-y-0.5 text-[10px] leading-tight text-crm-muted">
+                          <div>
+                            Rezerv (bilgi): {rezBilgi} {u.birim}
+                          </div>
+                          <div>
+                            Kullanılabilir (bilgi): {kulBilgi} {u.birim}
+                            {rezAsim && (
+                              <span className="text-amber-800">
+                                {' '}
+                                · rezerv fiziksel stoku aşıyor
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right hidden lg:table-cell tabular-nums">

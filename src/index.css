@@ -13,6 +13,9 @@
   --color-crm-accent-hover: #b0d9df;
   --color-crm-mint-hero: #e8f5f6;
   --color-crm-indigo: #5c67f2;
+  --color-crm-success: #0d9488;
+  --color-crm-warning: #d97706;
+  --color-crm-danger: #dc2626;
 }
 
 html {
@@ -36,6 +39,9 @@ html.theme-saas-koyu {
   --color-crm-accent-hover: #4a6b82;
   --color-crm-mint-hero: #1a2832;
   --color-crm-indigo: #8b9cf4;
+  --color-crm-success: #2dd4bf;
+  --color-crm-warning: #fbbf24;
+  --color-crm-danger: #f87171;
 }
 
 body {

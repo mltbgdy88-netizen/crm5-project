@@ -126,19 +126,28 @@ function TeklifForm({ teklifBas }: { teklifBas: Teklif }) {
 
   return (
     <div className="space-y-6">
+      <div className="rounded-xl border border-crm-border bg-[color-mix(in_oklab,var(--color-crm-mint-hero)_60%,var(--color-crm-surface))] px-4 py-3 text-sm text-crm-text">
+        <p className="font-medium">Hızlı satış ekranı</p>
+        <p className="mt-0.5 text-xs text-crm-muted">
+          Müşteri ve ürünleri ekleyin, kaydedin; ödeme ve satışa dönüşümü buradan
+          tamamlayın. Barkod / kod ile ürün eklemek için alttaki alanı kullanın.
+        </p>
+      </div>
+
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link
             to="/teklifler"
             className="text-sm font-medium text-[#237078] hover:underline"
           >
-            ← Tekliflere dön
+            ← Listeye dön
           </Link>
           <h1 className="mt-2 text-2xl font-semibold text-crm-text">
             {draft.teklifNo}
           </h1>
           <p className="text-sm text-crm-muted">
-            {musteri?.unvan ?? 'Müşteri yok'} · {TEKLIF_DURUM_LABEL[draft.durum]}
+            {musteri?.unvan ?? 'Müşteri seçilmedi'} ·{' '}
+            {TEKLIF_DURUM_LABEL[draft.durum]}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -12,6 +12,9 @@ import {
 
 const KEY = 'crm5-org-yonetim-v1'
 
+/** Aynı sekmede kurumsal ekran güncellenince Layout menüsünün yenilenmesi için */
+export const ORG_YONETIM_GUNCELLENDI = 'crm5-org-yonetim-guncellendi'
+
 function tumModullerAcik(): Record<ModulKodu, boolean> {
   const o = {} as Record<ModulKodu, boolean>
   for (const m of MODUL_LISTESI) o[m.kod] = true
@@ -211,6 +214,26 @@ export function orgYonetimOku(): OrgYonetimDurumu {
 
 export function orgYonetimYaz(d: OrgYonetimDurumu): void {
   localStorage.setItem(KEY, JSON.stringify(d))
+  window.dispatchEvent(new Event(ORG_YONETIM_GUNCELLENDI))
+}
+
+export function aktifOrgKullanicisi(
+  org: OrgYonetimDurumu,
+): OrgKullanici | null {
+  const id = org.oturum.aktifKullaniciId
+  if (!id) return null
+  return org.kullanicilar.find((u) => u.id === id && u.aktif) ?? null
+}
+
+/** Global modül anahtarı + rol matrisi */
+export function kullaniciModulErisir(
+  org: OrgYonetimDurumu,
+  kod: ModulKodu,
+): boolean {
+  if (!org.modulGorunur[kod]) return false
+  const u = aktifOrgKullanicisi(org)
+  if (!u) return false
+  return !!org.rolModul[u.rol]?.[kod]
 }
 
 export function aktiviteEkle(

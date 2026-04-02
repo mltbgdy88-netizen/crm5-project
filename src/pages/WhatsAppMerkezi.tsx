@@ -213,8 +213,43 @@ export function WhatsAppMerkezi() {
     })
   }
 
+  const bekleyenAdet = useMemo(
+    () => whatsappKuyruk.filter((k) => k.durum === 'bekliyor').length,
+    [whatsappKuyruk],
+  )
+  const gonderildiAdet = useMemo(
+    () => whatsappKuyruk.filter((k) => k.durum === 'gonderildi').length,
+    [whatsappKuyruk],
+  )
+
   return (
     <div className="space-y-10">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-crm-border bg-crm-surface px-4 py-3 shadow-sm">
+          <p className="text-xs font-medium text-crm-muted">Gönderim bekleyen</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-crm-text">
+            {bekleyenAdet}
+          </p>
+          <p className="mt-0.5 text-[11px] text-crm-muted">
+            Kuyrukta sıradaki mesajlar
+          </p>
+        </div>
+        <div className="rounded-xl border border-crm-border bg-crm-surface px-4 py-3 shadow-sm">
+          <p className="text-xs font-medium text-crm-muted">Tamamlanan</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-crm-text">
+            {gonderildiAdet}
+          </p>
+          <p className="mt-0.5 text-[11px] text-crm-muted">Gönderildi olarak işaretlenen</p>
+        </div>
+        <div className="rounded-xl border border-crm-border bg-crm-surface px-4 py-3 shadow-sm">
+          <p className="text-xs font-medium text-crm-muted">Aktif şablon</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-crm-text">
+            {whatsappSablonlar.filter((s) => s.aktif).length}
+          </p>
+          <p className="mt-0.5 text-[11px] text-crm-muted">Mesaj taslakları</p>
+        </div>
+      </div>
+
       <div>
         <h1 className={crmPageTitle}>WhatsApp iletişim & satış omurgası</h1>
         <p className={crmPageDesc}>

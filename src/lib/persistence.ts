@@ -1,3 +1,12 @@
+import { normalizeSalesOrder } from '../application/siparis/salesOrderShadow'
+import { normalizePaymentAllocation } from '../application/finance/paymentAllocationNormalize'
+import { normalizeDeliveryNote } from '../application/siparis/deliveryNoteNormalize'
+import { normalizeStockReservation } from '../application/siparis/stockReservationNormalize'
+import {
+  defaultCrmDataMeta,
+  migrateCrmDataAfterLoad,
+  migrateCrmMetaFromRaw,
+} from './crmDataMigration'
 import type {
   Contact,
   CrmData,
@@ -21,7 +30,16 @@ import { varsayilanDepoAyar } from './depoBelge'
 import { firmadanMusteri, bosTeslimatTercihi } from './musteriDefaults'
 import { varsayilanBelgeAyar } from './belgeNo'
 import { varsayilanFinansAyar } from './tahsilatBelge'
-import type { FiyatTipi, KategoriFiyat, TipBazliFiyat, Urun } from '../types'
+import type {
+  FiyatTipi,
+  KategoriFiyat,
+  DeliveryNote,
+  PaymentAllocation,
+  SalesOrder,
+  StockReservation,
+  TipBazliFiyat,
+  Urun,
+} from '../types'
 import {
   normalizeKategoriFiyat,
   normalizeTipBazliFiyat,
@@ -197,6 +215,7 @@ function addGunUtc(iso: string, gun: number): string {
 const YEREL_ANAHTAR = 'crm5-data-v1'
 
 const bos: CrmData = {
+  meta: defaultCrmDataMeta(),
   companies: [],
   customers: [],
   contacts: [],
@@ -208,6 +227,10 @@ const bos: CrmData = {
   teklifSablonlari: [],
   teklifler: [],
   satislar: [],
+  salesOrders: [],
+  stockReservations: [],
+  deliveryNotes: [],
+  paymentAllocations: [],
   satisHedefleri: [],
   belgeAyar: varsayilanBelgeAyar(),
   tahsilatlar: [],
@@ -286,6 +309,26 @@ function normalize(
       odemeDurumu,
     }
   })
+  const salesOrderHam = Array.isArray(raw.salesOrders) ? raw.salesOrders : []
+  const salesOrders: SalesOrder[] = salesOrderHam
+    .map((row) => normalizeSalesOrder(row))
+    .filter((x): x is SalesOrder => x !== null)
+  const rezervHam = Array.isArray(raw.stockReservations)
+    ? raw.stockReservations
+    : []
+  const stockReservations: StockReservation[] = rezervHam
+    .map((row) => normalizeStockReservation(row))
+    .filter((x): x is StockReservation => x !== null)
+  const teslimHam = Array.isArray(raw.deliveryNotes) ? raw.deliveryNotes : []
+  const deliveryNotes: DeliveryNote[] = teslimHam
+    .map((row) => normalizeDeliveryNote(row))
+    .filter((x): x is DeliveryNote => x !== null)
+  const payAllocHam = Array.isArray(raw.paymentAllocations)
+    ? raw.paymentAllocations
+    : []
+  const paymentAllocations: PaymentAllocation[] = payAllocHam
+    .map((row) => normalizePaymentAllocation(row))
+    .filter((x): x is PaymentAllocation => x !== null)
   const satisHedefleri = Array.isArray(raw.satisHedefleri)
     ? raw.satisHedefleri
     : []
@@ -403,7 +446,10 @@ function normalize(
         : d.companyId,
   }))
 
-  return {
+  const meta = migrateCrmMetaFromRaw(raw.meta)
+
+  const normalized: CrmData = {
+    meta,
     companies,
     customers,
     contacts: bagliKisiler,
@@ -415,6 +461,10 @@ function normalize(
     teklifSablonlari,
     teklifler,
     satislar,
+    salesOrders,
+    stockReservations,
+    deliveryNotes,
+    paymentAllocations,
     satisHedefleri,
     belgeAyar,
     tahsilatlar,
@@ -427,6 +477,8 @@ function normalize(
     gorevler,
     gorevAyar,
   }
+
+  return migrateCrmDataAfterLoad(normalized)
 }
 
 export function veriYukle(): CrmData {

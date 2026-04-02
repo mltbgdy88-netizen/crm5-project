@@ -31,3 +31,26 @@ export const crmTextDanger =
 
 export const crmTextAction =
   'text-sm font-medium text-[#237078] hover:text-[#1a5c63]'
+
+/** Sol menü — normal */
+export const crmNavItem =
+  'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-crm-muted transition-colors hover:bg-crm-canvas hover:text-crm-text'
+
+/** Sol menü — aktif rota */
+export const crmNavItemActive =
+  'bg-crm-accent text-crm-text shadow-sm ring-1 ring-crm-border/60'
+
+/** Üst çubuk ikon düğmesi */
+export const crmTopbarIconBtn =
+  'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-crm-border bg-crm-surface text-crm-muted transition hover:bg-crm-canvas hover:text-crm-text'
+
+/** Rozet (bildirim sayısı) */
+export const crmBadge =
+  'inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--color-crm-indigo)_18%,transparent)] px-1 text-[10px] font-bold text-crm-indigo'
+
+/** Sayfa üst kabuğu — başlık bandı */
+export const crmPageHeader =
+  'flex flex-col gap-4 border-b border-crm-border pb-6 sm:flex-row sm:items-end sm:justify-between'
+
+export const crmPageKicker =
+  'text-[11px] font-semibold uppercase tracking-wider text-crm-muted'
