@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { crmDisaAktarJson, crmIceAktarJson } from '../lib/persistence'
+import { Link, useSearchParams } from 'react-router-dom'
+import { crmYedekIceAktarDosyadan, crmYedekIndir } from '../lib/crmYedekAktarim'
 import {
   PAKET_MODUL_LISTESI,
   SAAS_PLAN_LABEL,
@@ -44,8 +44,13 @@ const ORNEK_LOG = [
 ]
 
 export function SaasMerkezi() {
+  const [searchParams] = useSearchParams()
   const [s, setS] = useState<SaaSDurum>(() => saasOku())
   const [sekme, setSekme] = useState<Sekme>('strateji')
+
+  useEffect(() => {
+    if (searchParams.get('sekme') === 'veri') setSekme('veri')
+  }, [searchParams])
 
   useEffect(() => {
     saasYaz(s)
@@ -68,36 +73,9 @@ export function SaasMerkezi() {
     }))
   }
 
-  function disaAktar() {
-    const blob = new Blob([crmDisaAktarJson()], {
-      type: 'application/json',
-    })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `crm5-yedek-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(a.href)
-  }
-
   async function iceAktarDosya(f: File) {
-    const text = await f.text()
-    let ham: unknown
-    try {
-      ham = JSON.parse(text)
-    } catch {
-      alert('Geçersiz JSON.')
-      return
-    }
-    if (
-      !window.confirm(
-        'Mevcut CRM verisi bu dosyayla değiştirilecek. Devam edilsin mi?',
-      )
-    ) {
-      return
-    }
-    const r = crmIceAktarJson(ham)
-    if (r.ok) window.location.reload()
-    else alert(`İçe aktarılamadı: ${r.hata ?? ''}`)
+    const sonuc = await crmYedekIceAktarDosyadan(f)
+    if (sonuc === 'gecersiz_json') alert('Geçersiz JSON.')
   }
 
   const tab = (id: Sekme, label: string) => (
@@ -528,7 +506,7 @@ export function SaasMerkezi() {
             bazlı şifreli yedek ve zamanlanmış export.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={crmPrimaryBtn} onClick={disaAktar}>
+            <button type="button" className={crmPrimaryBtn} onClick={() => crmYedekIndir()}>
               Tam yedeği indir (JSON)
             </button>
             <label className={`${crmGhostBtn} cursor-pointer`}>

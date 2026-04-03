@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { VeriYerelVeYedekKarti } from '../components/VeriYerelVeYedekKarti'
 import { useCrm } from '../context/CrmContext'
 import {
   crmCard,
@@ -57,6 +58,8 @@ export function GenelAyarlarMerkezi() {
           güncellenir.
         </p>
       </div>
+
+      <VeriYerelVeYedekKarti />
 
       <div className="flex flex-wrap gap-2">
         {tab('finans', 'Tahsilat & finans')}

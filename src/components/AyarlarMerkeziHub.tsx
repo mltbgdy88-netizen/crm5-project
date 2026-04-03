@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useOutletContext } from 'react-router-dom'
+import { VeriYerelVeYedekKarti } from './VeriYerelVeYedekKarti'
 import { AyarlarModulKareKart } from './AyarlarModulKareKart'
 import { ayarlarAramaEslesir } from '../lib/ayarlarKategoriler'
 import { AYARLAR_MODUL_PATHLERI } from '../lib/ayarlarModulRotalar'
@@ -23,7 +24,8 @@ export function AyarlarMerkeziHub() {
   )
 
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 space-y-4">
+      <VeriYerelVeYedekKarti />
       {gorunur.length === 0 ? (
         <p className="rounded-xl border border-dashed border-crm-border bg-crm-sidebar/20 px-4 py-10 text-center text-sm text-crm-muted">
           Aramanızla eşleşen modül yok. Farklı bir metin deneyin veya aramayı
