@@ -206,7 +206,7 @@ export function KurumsalYonetim({
         <div className={`${crmCard} overflow-hidden`}>
           <div className="border-b border-crm-border bg-[#fafbfc] px-5 py-4">
             <h2 className="text-base font-semibold text-crm-text">
-              §13 Kapsam — kurumsal ölçeklenebilirlik
+              Kurumsal kapsam özeti
             </h2>
           </div>
           <div className="overflow-x-auto">
@@ -532,7 +532,7 @@ export function KurumsalYonetim({
         <div className={crmTableWrap}>
           <div className={`${crmTableHead} px-5 py-3`}>
             <h2 className="text-base font-semibold normal-case text-crm-text">
-              Kullanıcı aktivite geçmişi (yerel demo)
+              Kullanıcı aktivite geçmişi
             </h2>
           </div>
           <div className="max-h-[480px] overflow-y-auto">
@@ -571,7 +571,7 @@ export function KurumsalYonetim({
             Oturum ve cihaz
           </h2>
           <p className="text-sm text-crm-muted">
-            <strong>Aktif kullanıcı (demo):</strong>{' '}
+            <strong>Aktif kullanıcı:</strong>{' '}
             {org.kullanicilar.find(
               (u) => u.id === org.oturum.aktifKullaniciId,
             )?.ad ?? '—'}

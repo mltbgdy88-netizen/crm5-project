@@ -50,15 +50,15 @@ export function WhatsappSiparisler() {
         <div>
           <h1 className={crmPageTitle}>WhatsApp siparişleri</h1>
           <p className={crmPageDesc}>
-            Köprü veya manuel girişle oluşan talepler burada listelenir. Onay ve satışa çevirme
-            sonraki adımda eklenecek.
+            Köprü veya manuel girişle oluşan talepler burada listelenir; kaydı açarak süreci
+            sürdürebilirsiniz.
           </p>
         </div>
       </header>
 
       {whatsappSiparisTalepleri.length === 0 ? (
         <p className="mt-4 rounded-lg border border-dashed border-[#e6e9ef] bg-[#fafbfc] px-4 py-3 text-sm text-[#676879]">
-          Henüz kayıtlı talep yok. Aşağıda yalnızca <strong>örnek</strong> bir satır gösteriliyor.
+          Henüz kayıtlı talep yok. Aşağıdaki satır yalnızca arayüz önizlemesidir.
         </p>
       ) : null}
 
@@ -111,7 +111,7 @@ export function WhatsappSiparisler() {
                       {WHATSAPP_SIPARIS_DURUM_LABEL[t.durum]}
                       {ornek ? (
                         <span className="rounded bg-[#e8eef5] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#676879]">
-                          Örnek
+                          Önizleme
                         </span>
                       ) : null}
                     </span>

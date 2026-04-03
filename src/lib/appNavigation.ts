@@ -23,8 +23,8 @@ export const APP_NAV_GROUPS: AppNavGroup[] = [
     id: 'bugun',
     label: 'Bugün',
     items: [
-      { to: '/', label: 'İş masası', modul: 'ana_sayfa', end: true },
-      { to: '/tasarim-ornek', label: 'Geniş pano', modul: 'ana_sayfa' },
+      { to: '/', label: 'Ana Sayfa', modul: 'ana_sayfa', end: true },
+      { to: '/tasarim-ornek', label: 'Tasarım panosu', modul: 'ana_sayfa' },
     ],
   },
   {
@@ -35,6 +35,7 @@ export const APP_NAV_GROUPS: AppNavGroup[] = [
       { to: '/hizli-satis', label: 'Hızlı satış', modul: 'teklif' },
       { to: '/musteriler', label: 'Müşteriler', modul: 'musteri' },
       { to: '/satis-arsivi', label: 'Siparişler', modul: 'satis' },
+      { to: '/satis-performans', label: 'Satış performansı', modul: 'satis' },
       { to: '/satis-hedefleri', label: 'Hedefler', modul: 'satis' },
     ],
   },
@@ -45,12 +46,13 @@ export const APP_NAV_GROUPS: AppNavGroup[] = [
       { to: '/urunler', label: 'Ürün ve stok', modul: 'depo' },
       { to: '/depo', label: 'Depo hazırlık', modul: 'depo' },
       { to: '/depo-arsivi', label: 'Depo arşivi', modul: 'depo' },
+      { to: '/tedarik', label: 'Tedarik', modul: 'depo' },
     ],
   },
   {
     id: 'finans',
     label: 'Tahsilat',
-    items: [{ to: '/finans', label: 'Ödemeler', modul: 'finans' }],
+    items: [{ to: '/finans', label: 'Finans', modul: 'finans' }],
   },
   {
     id: 'iletisim',

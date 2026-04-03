@@ -33,7 +33,7 @@ export const MODUL_KATEGORILER: ModulKategoriMeta[] = [
   {
     id: 'ozet',
     slug: 'ozet',
-    baslik: 'Ana sayfa ve iç araçlar',
+    baslik: 'Giriş ve araçlar',
     aciklama: 'Giriş ekranı ve iç ekip araçları.',
   },
   {
@@ -74,12 +74,8 @@ export const MODUL_KATEGORILER: ModulKategoriMeta[] = [
   },
 ]
 
-const GELISTIRME_SEG = new Set([
-  'kullanici-yetki',
-  'satis-ayarlari',
-  'finans-ayarlari',
-  'operasyon-ayarlari',
-])
+/** Ayarlar alt modülleri tam sayfa; keşifte yanıltıcı “geliştirme” rozeti verilmez. */
+const GELISTIRME_SEG = new Set<string>()
 
 function ayarlarKayitlari(): ModulKayit[] {
   return AYARLAR_MODUL_ROTA.filter((r) => r.path !== 'yardim-onboarding').map(
@@ -137,7 +133,7 @@ const CEKIRDEK: ModulKayit[] = [
   {
     id: 'contacts',
     baslik: 'Kişiler',
-    aciklama: 'Örnek CRM kişi listesi (demo).',
+    aciklama: 'Müşteriye bağlı kişi kayıtları.',
     path: '/contacts',
     kategoriId: 'musteri-satis',
     durum: 'ornek',
@@ -148,7 +144,7 @@ const CEKIRDEK: ModulKayit[] = [
   {
     id: 'companies',
     baslik: 'Firmalar',
-    aciklama: 'Örnek firma kayıtları (demo).',
+    aciklama: 'Kurumsal cari ve şirket özeti.',
     path: '/companies',
     kategoriId: 'musteri-satis',
     durum: 'ornek',
@@ -159,7 +155,7 @@ const CEKIRDEK: ModulKayit[] = [
   {
     id: 'deals',
     baslik: 'Fırsatlar',
-    aciklama: 'Örnek satış hunisi (demo).',
+    aciklama: 'Satış aşamaları ve fırsat takibi.',
     path: '/deals',
     kategoriId: 'musteri-satis',
     durum: 'ornek',
@@ -191,7 +187,7 @@ const CEKIRDEK: ModulKayit[] = [
   },
   {
     id: 'satis-hedefleri',
-    baslik: 'Satış hedefi',
+    baslik: 'Satış hedefleri',
     aciklama: 'Hedef ve gerçekleşen takibi.',
     path: '/satis-hedefleri',
     kategoriId: 'musteri-satis',
@@ -258,7 +254,7 @@ const CEKIRDEK: ModulKayit[] = [
   {
     id: 'odeme-yonlendirme',
     baslik: 'Ödeme yönlendirme',
-    aciklama: 'Harici ödeme linkleri /odemeler/:id — finans ekranından ilişkilidir.',
+    aciklama: 'Harici ödeme sayfası; finans ekranından açılır.',
     path: null,
     kategoriId: 'finans',
     durum: 'ic',
@@ -357,7 +353,7 @@ const CEKIRDEK: ModulKayit[] = [
   {
     id: 'planlanan-musteri-portal',
     baslik: 'Müşteri self-servis portalı',
-    aciklama: 'Taslak — henüz route ve API bağlantısı yok.',
+    aciklama: 'Planlanıyor; müşteri süreçleri şimdilik web ve mevcut modüllerden yürütülür.',
     path: null,
     kategoriId: 'musteri-satis',
     durum: 'gelistirme',
@@ -425,11 +421,11 @@ export function durumEtiket(d: ModulDurum): string {
     case 'aktif':
       return 'Aktif'
     case 'gelistirme':
-      return 'Geliştirme'
+      return 'Yakında'
     case 'yonlendirme':
       return 'Kısayol'
     case 'ornek':
-      return 'Demo / örnek'
+      return 'Önizleme'
     case 'ic':
       return 'İç araç'
     default:

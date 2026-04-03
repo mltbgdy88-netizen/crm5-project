@@ -81,7 +81,7 @@ export const ONBOARDING_SSS: { soru: string; cevap: string }[] = [
   {
     soru: 'Veriler nerede saklanıyor?',
     cevap:
-      'Bu demo sürümünde veriler tarayıcınızda kalır. Üretimde kiracı bazlı güvenli depolama kullanılır.',
+      'Bu sürümde veriler tarayıcınızda saklanır. Üretimde kiracı bazlı güvenli depolama kullanılır.',
   },
   {
     soru: 'Rol değişince ana sayfa nasıl etkilenir?',

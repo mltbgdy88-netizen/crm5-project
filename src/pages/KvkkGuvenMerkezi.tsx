@@ -34,21 +34,21 @@ type Sekme =
 const ORNEK_AUDIT = [
   {
     t: '2025-03-27T09:15:00Z',
-    kullanici: 'yonetici@demo',
+    kullanici: 'yonetici@firma.local',
     islem: 'Müşteri güncelleme',
     sonuc: 'Başarılı',
   },
   {
     t: '2025-03-27T09:42:00Z',
-    kullanici: 'satis@demo',
+    kullanici: 'satis@firma.local',
     islem: 'Teklif PDF dışa aktarma',
     sonuc: 'Denetim kaydına düştü',
   },
 ]
 
 const ORNEK_KULLANICI_GECMIS = [
-  { t: '2025-03-27T08:00:00Z', u: 'yonetici@demo', a: 'Oturum açma' },
-  { t: '2025-03-27T08:05:00Z', u: 'yonetici@demo', a: 'Finans ekranı görüntüleme' },
+  { t: '2025-03-27T08:00:00Z', u: 'yonetici@firma.local', a: 'Oturum açma' },
+  { t: '2025-03-27T08:05:00Z', u: 'yonetici@firma.local', a: 'Finans ekranı görüntüleme' },
 ]
 
 export function KvkkGuvenMerkezi() {
@@ -77,7 +77,7 @@ export function KvkkGuvenMerkezi() {
   )
 
   function denetimKaydi() {
-    kvkkMiniLogEkle('kvkk_politika', 'KVKK ayarları kullanıcı tarafından güncellendi (demo).')
+    kvkkMiniLogEkle('kvkk_politika', 'KVKK ayarları kullanıcı tarafından güncellendi.')
     setMiniLog(kvkkMiniLogOku())
   }
 
@@ -121,8 +121,8 @@ export function KvkkGuvenMerkezi() {
       <div>
         <h1 className={crmPageTitle}>KVKK &amp; kurumsal güven</h1>
         <p className={crmPageDesc}>
-          Sunum katmanı: politikalar, rıza, denetim ve teknik kontroller. Üretimde
-          immutable log, DPO iş akışı ve hukuk onayı ile tamamlanır.
+          Politikalar, rıza, denetim ve teknik kontroller. Üretimde değiştirilemez
+          günlük, DPO iş akışı ve hukuk onayı ile tamamlanır.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {tab('strateji', 'Strateji tablosu')}
@@ -138,10 +138,10 @@ export function KvkkGuvenMerkezi() {
         <div className={`${crmCard} overflow-hidden`}>
           <div className="border-b border-crm-border px-5 py-4">
             <h2 className="text-base font-semibold text-crm-text">
-              §15 Yatırımcı özeti — madde eşlemesi
+              KVKK kapsam özeti — madde eşlemesi
             </h2>
             <p className="mt-1 text-sm text-crm-muted">
-              Her satır ürün vizyonunda karşılık bulur; demo yerelde metin ve bayraklar.
+              Her satır üründe karşılık bulur; bu ekranda metin ve bayraklar yerel tutulur.
             </p>
           </div>
           <div className={crmTableWrap}>
@@ -275,11 +275,11 @@ export function KvkkGuvenMerkezi() {
             <div>
               <h2 className="text-base font-semibold text-crm-text">Açık rıza kayıtları</h2>
               <p className="text-sm text-crm-muted">
-                Aktif rıza sayısı: {kotaOzeti.riza} (demo liste)
+                Aktif rıza sayısı: {kotaOzeti.riza}
               </p>
             </div>
             <button type="button" className={crmGhostBtn} onClick={rizaEkle}>
-              Örnek rıza satırı ekle
+              Örnek rıza ekle
             </button>
           </div>
           <div className={crmTableWrap}>
@@ -330,7 +330,7 @@ export function KvkkGuvenMerkezi() {
       {sekme === 'denetim' && (
         <div className="space-y-4">
           <div className={crmCard}>
-            <h2 className="text-base font-semibold text-crm-text">Audit trail (örnek)</h2>
+            <h2 className="text-base font-semibold text-crm-text">Denetim izi</h2>
             <p className="mt-1 text-sm text-crm-muted">
               Üretimde değiştirilemez zaman damgalı kayıtlar; kullanıcı ve kaynak IP ile.
             </p>
@@ -359,7 +359,7 @@ export function KvkkGuvenMerkezi() {
           </div>
           <div className={crmCard}>
             <h2 className="text-base font-semibold text-crm-text">
-              Kullanıcı işlem geçmişi (örnek)
+              Kullanıcı işlem geçmişi
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-crm-muted">
               {ORNEK_KULLANICI_GECMIS.map((row, i) => (

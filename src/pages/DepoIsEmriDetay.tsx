@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ImzaCanvas } from '../components/ImzaCanvas'
 import { useCrm } from '../context/CrmContext'
@@ -42,6 +42,28 @@ function datetimeLocalFromIso(iso: string): string {
   if (Number.isNaN(d.getTime())) return ''
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function detayBlok(baslik: string, acik: boolean, children: ReactNode) {
+  return (
+    <details
+      open={acik}
+      className={`${crmCard} group overflow-hidden p-0`}
+    >
+      <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-crm-text marker:content-none [&::-webkit-details-marker]:hidden">
+        <span className="inline-flex w-full items-center justify-between gap-2">
+          {baslik}
+          <span className="text-xs font-normal text-crm-muted group-open:hidden">
+            Aç
+          </span>
+          <span className="hidden text-xs font-normal text-crm-muted group-open:inline">
+            Kapat
+          </span>
+        </span>
+      </summary>
+      <div className="space-y-4 border-t border-crm-border px-4 py-4">{children}</div>
+    </details>
+  )
 }
 
 export function DepoIsEmriDetay() {
@@ -151,176 +173,190 @@ export function DepoIsEmriDetay() {
         </div>
       )}
 
-      <form onSubmit={kaydet} className={`${crmCard} space-y-4 p-5`}>
-        <div>
-          <label className={crmLabel}>Durum</label>
-          <select
-            className={crmInput}
-            value={f.durum}
-            onChange={(e) =>
-              patch('durum', e.target.value as DepoSiparisDurum)
-            }
-          >
-            {(Object.keys(DEPO_DURUM_LABEL) as DepoSiparisDurum[]).map((k) => (
-              <option key={k} value={k}>
-                {DEPO_DURUM_LABEL[k]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={kaydet} className="space-y-4">
+        <div className={`${crmCard} space-y-4 p-5`}>
+          <p className="text-sm font-semibold text-crm-text">
+            Durum ve teslim
+          </p>
           <div>
-            <label className={crmLabel}>Hazırlama sırası</label>
-            <input
-              type="number"
-              min={1}
-              className={crmInput}
-              value={f.hazirlamaSirasi}
-              onChange={(e) =>
-                patch('hazirlamaSirasi', Number(e.target.value) || 1)
-              }
-            />
-          </div>
-          <div>
-            <label className={crmLabel}>Sevk önceliği</label>
+            <label className={crmLabel}>Durum</label>
             <select
               className={crmInput}
-              value={f.sevkOnceligi}
+              value={f.durum}
               onChange={(e) =>
-                patch('sevkOnceligi', e.target.value as SevkOnceligi)
+                patch('durum', e.target.value as DepoSiparisDurum)
               }
             >
-              {(Object.keys(SEVK_ONCELIK_LABEL) as SevkOnceligi[]).map((k) => (
+              {(Object.keys(DEPO_DURUM_LABEL) as DepoSiparisDurum[]).map((k) => (
                 <option key={k} value={k}>
-                  {SEVK_ONCELIK_LABEL[k]}
+                  {DEPO_DURUM_LABEL[k]}
                 </option>
               ))}
             </select>
           </div>
-        </div>
-        <div>
-          <label className={crmLabel}>Planlanan teslimat</label>
-          <input
-            type="datetime-local"
-            className={crmInput}
-            value={datetimeLocalFromIso(f.planlananTeslimat)}
-            onChange={(e) =>
-              patch('planlananTeslimat', isoFromDatetimeLocal(e.target.value))
-            }
-          />
-        </div>
-        <div>
-          <label className={crmLabel}>Teslimat personeli</label>
-          <input
-            className={crmInput}
-            value={f.teslimPersoneli}
-            onChange={(e) => patch('teslimPersoneli', e.target.value)}
-          />
-        </div>
-        <div>
-          <label className={crmLabel}>Sevkiyat notları</label>
-          <textarea
-            className={`${crmInput} min-h-[72px]`}
-            value={f.sevkiyatNotlari}
-            onChange={(e) => patch('sevkiyatNotlari', e.target.value)}
-          />
-        </div>
-        <div>
-          <label className={crmLabel}>Depo içi not</label>
-          <textarea
-            className={`${crmInput} min-h-[60px]`}
-            value={f.depoIcNot}
-            onChange={(e) => patch('depoIcNot', e.target.value)}
-          />
-        </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={f.eksikHazirlama}
-            onChange={(e) => patch('eksikHazirlama', e.target.checked)}
-          />
-          Eksik hazırlama uyarısı (kısmi paket vb.)
-        </label>
-
-        <div className="border-t border-crm-border pt-4">
-          <p className="mb-2 text-sm font-semibold text-crm-text">
-            Teslim kanıtı
-          </p>
           <div>
-            <label className={crmLabel}>Kanıt notu</label>
-            <textarea
-              className={`${crmInput} min-h-[60px]`}
-              value={f.teslimKanitiNot}
-              onChange={(e) => patch('teslimKanitiNot', e.target.value)}
+            <label className={crmLabel}>Planlanan teslimat</label>
+            <input
+              type="datetime-local"
+              className={crmInput}
+              value={datetimeLocalFromIso(f.planlananTeslimat)}
+              onChange={(e) =>
+                patch('planlananTeslimat', isoFromDatetimeLocal(e.target.value))
+              }
             />
           </div>
-          <div className="mt-3">
-            <label className={crmLabel}>Teslim fotoğrafı</label>
-            <input type="file" accept="image/*" onChange={fotoYukle} />
-            {f.teslimFotografDataUrl && (
-              <img
-                src={f.teslimFotografDataUrl}
-                alt=""
-                className="mt-2 max-h-48 rounded-lg border object-contain"
+          <div>
+            <label className={crmLabel}>Teslimat personeli</label>
+            <input
+              className={crmInput}
+              value={f.teslimPersoneli}
+              onChange={(e) => patch('teslimPersoneli', e.target.value)}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2 border-t border-crm-border pt-4">
+            <button type="submit" className={crmPrimaryBtn}>
+              Kaydet
+            </button>
+            <button
+              type="button"
+              className={crmGhostBtn}
+              onClick={() => depoFisYazdir(f, satis, musteri, urunById)}
+            >
+              Depo fişi yazdır
+            </button>
+            <button
+              type="button"
+              className={`${crmGhostBtn} disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white`}
+              disabled={!teslimFisiYazdirilabilir}
+              title={
+                teslimFisiYazdirilabilir
+                  ? undefined
+                  : 'Önce teslim işlemini tamamlayın veya teslim fişi numarası oluşsun.'
+              }
+              onClick={() => {
+                if (!teslimFisiYazdirilabilir) return
+                teslimBelgeYazdir(f, satis, musteri, urunById)
+              }}
+            >
+              Teslim fişi yazdır
+            </button>
+          </div>
+          {!teslimFisiYazdirilabilir ? (
+            <p className="text-xs text-crm-muted">
+              Teslim fişi: önce işlem tamamlanmalı veya teslim fişi numarası
+              oluşmalı.
+            </p>
+          ) : null}
+        </div>
+
+        {detayBlok(
+          'Depo detayları',
+          false,
+          <>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className={crmLabel}>Hazırlama sırası</label>
+                <input
+                  type="number"
+                  min={1}
+                  className={crmInput}
+                  value={f.hazirlamaSirasi}
+                  onChange={(e) =>
+                    patch('hazirlamaSirasi', Number(e.target.value) || 1)
+                  }
+                />
+              </div>
+              <div>
+                <label className={crmLabel}>Sevk önceliği</label>
+                <select
+                  className={crmInput}
+                  value={f.sevkOnceligi}
+                  onChange={(e) =>
+                    patch('sevkOnceligi', e.target.value as SevkOnceligi)
+                  }
+                >
+                  {(Object.keys(SEVK_ONCELIK_LABEL) as SevkOnceligi[]).map((k) => (
+                    <option key={k} value={k}>
+                      {SEVK_ONCELIK_LABEL[k]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className={crmLabel}>Sevkiyat notları</label>
+              <textarea
+                className={`${crmInput} min-h-[72px]`}
+                value={f.sevkiyatNotlari}
+                onChange={(e) => patch('sevkiyatNotlari', e.target.value)}
               />
-            )}
-          </div>
-          <div className="mt-3">
-            <label className={crmLabel}>Teslim imzası</label>
-            <ImzaCanvas
-              value={f.teslimImzaDataUrl}
-              onChange={(url) => patch('teslimImzaDataUrl', url)}
+            </div>
+            <div>
+              <label className={crmLabel}>Depo içi not</label>
+              <textarea
+                className={`${crmInput} min-h-[60px]`}
+                value={f.depoIcNot}
+                onChange={(e) => patch('depoIcNot', e.target.value)}
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={f.eksikHazirlama}
+                onChange={(e) => patch('eksikHazirlama', e.target.checked)}
+              />
+              Eksik hazırlama uyarısı (kısmi paket vb.)
+            </label>
+          </>,
+        )}
+
+        {detayBlok(
+          'Teslim kanıtı',
+          false,
+          <>
+            <div>
+              <label className={crmLabel}>Kanıt notu</label>
+              <textarea
+                className={`${crmInput} min-h-[60px]`}
+                value={f.teslimKanitiNot}
+                onChange={(e) => patch('teslimKanitiNot', e.target.value)}
+              />
+            </div>
+            <div>
+              <label className={crmLabel}>Teslim fotoğrafı</label>
+              <input type="file" accept="image/*" onChange={fotoYukle} />
+              {f.teslimFotografDataUrl && (
+                <img
+                  src={f.teslimFotografDataUrl}
+                  alt=""
+                  className="mt-2 max-h-48 rounded-lg border object-contain"
+                />
+              )}
+            </div>
+            <div>
+              <label className={crmLabel}>Teslim imzası</label>
+              <ImzaCanvas
+                value={f.teslimImzaDataUrl}
+                onChange={(url) => patch('teslimImzaDataUrl', url)}
+              />
+            </div>
+          </>,
+        )}
+
+        <div className={`${crmCard} p-4`}>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={depoAyar.teslimSonrasiOtomatikBelge}
+              onChange={(e) =>
+                depoAyarGuncelle({
+                  teslimSonrasiOtomatikBelge: e.target.checked,
+                })
+              }
             />
-          </div>
+            Teslim sonrası otomatik belge (yazdır penceresi)
+          </label>
         </div>
-
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={depoAyar.teslimSonrasiOtomatikBelge}
-            onChange={(e) =>
-              depoAyarGuncelle({
-                teslimSonrasiOtomatikBelge: e.target.checked,
-              })
-            }
-          />
-          Teslim sonrası otomatik belge (yazdır penceresi)
-        </label>
-
-        <div className="flex flex-wrap gap-2">
-          <button type="submit" className={crmPrimaryBtn}>
-            Kaydet
-          </button>
-          <button
-            type="button"
-            className={crmGhostBtn}
-            onClick={() => depoFisYazdir(f, satis, musteri, urunById)}
-          >
-            Depo fişi yazdır
-          </button>
-          <button
-            type="button"
-            className={`${crmGhostBtn} disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white`}
-            disabled={!teslimFisiYazdirilabilir}
-            title={
-              teslimFisiYazdirilabilir
-                ? undefined
-                : 'Önce teslim işlemini tamamlayın veya teslim fişi numarası oluşsun.'
-            }
-            onClick={() => {
-              if (!teslimFisiYazdirilabilir) return
-              teslimBelgeYazdir(f, satis, musteri, urunById)
-            }}
-          >
-            Teslim fişi yazdır
-          </button>
-        </div>
-        {!teslimFisiYazdirilabilir ? (
-          <p className="text-xs text-crm-muted">
-            Önce teslim işlemini tamamlayın; teslim fişi numarası oluşunca da
-            yazdırılabilir.
-          </p>
-        ) : null}
       </form>
 
       {f.durum === 'teslim_edildi' && f.teslimFisNo && (

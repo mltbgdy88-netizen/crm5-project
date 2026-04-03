@@ -56,7 +56,7 @@ export function AyarlarModulKareKart({
           <rect width="100%" height="100%" fill={`url(#${gid})`} />
         </svg>
       </div>
-      <div className="flex min-h-0 flex-col gap-1 border-t border-crm-border/80 bg-[color-mix(in_oklab,var(--color-crm-mint-hero)_55%,var(--color-crm-surface))] p-3">
+      <div className="flex min-h-0 flex-col gap-1 border-t border-crm-border/80 bg-[color-mix(in_oklab,var(--color-crm-mint-hero)_78%,var(--color-crm-canvas))] p-3">
         <h3 className="line-clamp-2 text-sm font-bold leading-snug text-crm-text sm:text-base">
           {p.baslik}
         </h3>
@@ -64,7 +64,7 @@ export function AyarlarModulKareKart({
           {p.aciklama}
         </p>
       </div>
-      <div className="mt-auto border-t border-crm-border/80 bg-[color-mix(in_oklab,var(--color-crm-accent)_14%,var(--color-crm-canvas))] p-3">
+      <div className="mt-auto border-t border-crm-border/80 bg-[color-mix(in_oklab,var(--color-crm-accent)_24%,var(--color-crm-mint-hero))] p-3">
         {kilitli ? (
           <span
             className={`${crmSecondaryBtn} flex w-full cursor-not-allowed justify-center py-2.5 text-xs opacity-70`}

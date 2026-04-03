@@ -25,7 +25,7 @@ export function onboardingVarsayilan(): OnboardingDurum {
       {
         id: 'o-2',
         baslik: 'Müşteri ve ürün örnek seti',
-        aciklama: 'Demo veri ile örnek kayıtları görünür hale getirin.',
+        aciklama: 'Ayarlar → Veri kartından örnek paket yükleyerek listeleri doldurun.',
         tamam: false,
       },
       {

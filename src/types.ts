@@ -789,6 +789,13 @@ export const GOREV_TUR_LABEL: Record<GorevTur, string> = {
 }
 
 /** Kök veri meta bilgisi (şema sürümü, kiracı, şube). */
+/** Yerel tedarikçi kartı (ERP yok; ilk sürüm). */
+export type Tedarikci = {
+  id: string
+  ad: string
+  not: string
+}
+
 export type CrmDataMeta = {
   /** Persistence şema sürümü; migrasyon zinciri bunu artırır. */
   schemaVersion: number
@@ -832,6 +839,7 @@ export type CrmData = {
   whatsappSiparisTalepleri: WhatsappSiparisTalebi[]
   gorevler: Gorev[]
   gorevAyar: GorevAyar
+  tedarikciler: Tedarikci[]
 }
 
 export const DEAL_STAGE_LABELS: Record<DealStage, string> = {

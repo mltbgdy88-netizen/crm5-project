@@ -128,11 +128,10 @@ export function YapayZekaPanel() {
           </div>
           <div className="min-w-0 flex-1 space-y-3">
             <div>
-              <h2 className="text-lg font-semibold text-crm-text">Sesli yardımcı (hazırlık)</h2>
+              <h2 className="text-lg font-semibold text-crm-text">Sesli yardımcı</h2>
               <p className="mt-0.5 text-sm text-crm-muted">
-                Konuşmayı veya notları buraya düşün; ileride tek tuşla dinleme ve
-                yanıt için bağlanacak. Şimdilik metin notu ve örnek soruları
-                kullanabilirsiniz.
+                Konuşma veya komut taslağını metin olarak kaydedin. Hızlı başlangıç için
+                aşağıdaki önerileri kullanabilirsiniz.
               </p>
             </div>
             <textarea

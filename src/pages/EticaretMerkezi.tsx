@@ -109,7 +109,7 @@ export function EticaretMerkezi() {
         <div className={`${crmCard} p-5`}>
           <h2 className="text-base font-semibold text-crm-text">E-ticaret modülü bayrakları</h2>
           <p className="mt-1 text-sm text-crm-muted">
-            Demo: üretimde kanal kimliği, webhook ve mağaza şubesi ile bağlanır.
+            Bu sürüm yerelde çalışır; üretimde kanal kimliği, webhook ve mağaza şubesi ile bağlanır.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {BAYRAKLAR.map(({ label, key }) => (
@@ -138,7 +138,7 @@ export function EticaretMerkezi() {
       {sekme === 'analitik' && (
         <div className="space-y-4">
           <section className={`${crmCard} p-5`}>
-            <h2 className="text-base font-semibold text-crm-text">Örnek e-ticaret metrikleri (demo)</h2>
+            <h2 className="text-base font-semibold text-crm-text">E-ticaret metrikleri</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-lg border border-crm-border p-3">
                 <p className="text-xs text-crm-muted">Sepet → sipariş dönüşümü</p>

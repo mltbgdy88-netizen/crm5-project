@@ -236,8 +236,7 @@ export function Finans() {
       <div>
         <h1 className={crmPageTitle}>Tahsilat &amp; finans</h1>
         <p className={crmPageDesc}>
-          Nakit akışı, tahsilat fişi, cari ekstre, onay eşiği ve hatırlatmalar —
-          demo veri yerelde kalır.
+          Nakit akışı, tahsilat fişi, cari ekstre, onay eşiği ve hatırlatmalar.
         </p>
         <div className="mt-3 rounded-xl border border-dashed border-crm-border bg-crm-canvas/90 px-4 py-3 text-xs leading-relaxed text-crm-muted">
           <span className="font-semibold text-crm-text">

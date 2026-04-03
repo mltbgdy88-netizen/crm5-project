@@ -50,7 +50,7 @@ const SAYFALAR: PaletOge[] = [
   {
     id: 'p-pano-genis',
     tip: 'sayfa',
-    baslik: 'Geniş pano',
+    baslik: 'Tasarım panosu',
     alt: 'Özet kartlar ve listeler',
     to: '/tasarim-ornek',
     modul: 'ana_sayfa',

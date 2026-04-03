@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useCrm } from '../context/CrmContext'
 import { CursorCapabilitiesPanel } from '../components/project-meter/CursorCapabilitiesPanel'
 import { CursorSuggestionRuns } from '../components/project-meter/CursorSuggestionRuns'
 import { CursorSuggestionsHeader } from '../components/project-meter/CursorSuggestionsHeader'
@@ -18,6 +19,12 @@ import { cursorSuggestionsSeed } from '../data/cursor-suggestions-data'
 import { PROJECT_START_DATE, projectMeterItems } from '../data/project-meter-data'
 import { convertSuggestionToTask, simulateScheduledSuggestionRun } from '../services/cursorSuggestions'
 import type { CursorSuggestionStatus } from '../types/cursorSuggestions'
+import {
+  acikDepoIsSayisi,
+  onayBekleyenTeklifSayisi,
+  son30GunSatisToplam,
+} from '../lib/crmOzet'
+import { tutarFormatla } from '../lib/format'
 import { crmCard, crmLink } from '../ui/crmUi'
 import {
   getCursorCapabilitiesSuggestions,
@@ -53,6 +60,16 @@ function StatSkeleton() {
 }
 
 export function ProjectMeterPage() {
+  const { satislar, teklifler, depoIslemleri } = useCrm()
+  const crmCanli = useMemo(
+    () => ({
+      satis30: son30GunSatisToplam(satislar),
+      onayTeklif: onayBekleyenTeklifSayisi(teklifler),
+      depoAcik: acikDepoIsSayisi(depoIslemleri),
+    }),
+    [satislar, teklifler, depoIslemleri],
+  )
+
   const [loading, setLoading] = useState(true)
   const [hasAccess, setHasAccess] = useState(true)
   const [suggestions, setSuggestions] = useState(cursorSuggestionsSeed)
@@ -150,6 +167,33 @@ export function ProjectMeterPage() {
   return (
     <div className="space-y-6">
       <ProjectMeterHeader />
+      <section className={`${crmCard} p-4`} aria-label="Canlı CRM özeti">
+        <h2 className="text-sm font-semibold text-crm-text">Canlı CRM özeti</h2>
+        <p className="mt-1 text-xs text-crm-muted">
+          Üstteki göstergeler canlı CRM verinizden gelir. Aşağıdaki proje listesi bu
+          ekrana özgüdür.
+        </p>
+        <dl className="mt-3 grid gap-3 sm:grid-cols-3 text-sm">
+          <div>
+            <dt className="text-crm-muted">Son 30 gün satış toplamı</dt>
+            <dd className="mt-0.5 font-semibold tabular-nums text-crm-text">
+              {tutarFormatla(crmCanli.satis30)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-crm-muted">Onay bekleyen teklif</dt>
+            <dd className="mt-0.5 font-semibold tabular-nums text-crm-text">
+              {crmCanli.onayTeklif}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-crm-muted">Açık depo işi</dt>
+            <dd className="mt-0.5 font-semibold tabular-nums text-crm-text">
+              {crmCanli.depoAcik}
+            </dd>
+          </div>
+        </dl>
+      </section>
       <ProjectMeterHero progress={m.overallProgress} />
 
       {loading ? (
@@ -181,7 +225,7 @@ export function ProjectMeterPage() {
 
       <section className={`${crmCard} p-4`}>
         <p className="text-sm text-crm-muted">
-          Guclu alan: <span className="font-medium text-crm-text">{topCategoryLabel}</span>
+          Güçlü alan: <span className="font-medium text-crm-text">{topCategoryLabel}</span>
         </p>
       </section>
 
@@ -201,10 +245,10 @@ export function ProjectMeterPage() {
       <CursorSuggestionRuns runs={runs.slice(0, 8)} />
 
       <p className="text-xs text-crm-muted">
-        Bu ekran gecici ic ekip modulu olarak tasarlanmistir. Veriler mock kaynaktan gelir; API
-        gecisine uygun veri modeli ve utility katmani hazirdir. Daha fazla ayar icin{' '}
+        Proje ve öneri listesi bu ekran için yerleşik veridir; CRM özeti yukarıda canlıdır.
+        Ayarlar için{' '}
         <Link to="/ayarlar/kurumsal" className={crmLink}>
-          Kurumsal yonetim
+          Kurumsal yönetim
         </Link>
         .
       </p>

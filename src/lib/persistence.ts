@@ -23,6 +23,7 @@ import type {
   WhatsappSiparisTalebi,
   WhatsappSablonTur,
   Gorev,
+  Tedarikci,
   GorevDurum,
   GorevNot,
   GorevOnceligi,
@@ -296,6 +297,18 @@ function normalizeWhatsappSiparisTalebi(
 /** Tarayıcı yerel depolama anahtarı (sürüm ile uyumluluk için sabit). */
 const YEREL_ANAHTAR = 'crm5-data-v1'
 
+function normalizeTedarikci(x: unknown): Tedarikci | null {
+  if (!x || typeof x !== 'object') return null
+  const o = x as Record<string, unknown>
+  const id = typeof o.id === 'string' && o.id.trim() ? o.id.trim() : null
+  if (!id) return null
+  return {
+    id,
+    ad: typeof o.ad === 'string' ? o.ad : '',
+    not: typeof o.not === 'string' ? o.not : '',
+  }
+}
+
 const bos: CrmData = {
   meta: defaultCrmDataMeta(),
   companies: [],
@@ -325,6 +338,7 @@ const bos: CrmData = {
   whatsappSiparisTalepleri: [],
   gorevler: [],
   gorevAyar: varsayilanGorevAyar(),
+  tedarikciler: [],
 }
 
 function normalize(
@@ -497,6 +511,11 @@ function normalize(
       : {}),
   }
 
+  const tedarikHam = Array.isArray(raw.tedarikciler) ? raw.tedarikciler : []
+  const tedarikciler: Tedarikci[] = tedarikHam
+    .map((x) => normalizeTedarikci(x))
+    .filter((x): x is Tedarikci => x !== null)
+
   if (customers.length === 0 && companies.length > 0) {
     customers = companies.map(firmadanMusteri)
   }
@@ -567,6 +586,7 @@ function normalize(
     whatsappSiparisTalepleri,
     gorevler,
     gorevAyar,
+    tedarikciler,
   }
 
   return migrateCrmDataAfterLoad(normalized)

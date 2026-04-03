@@ -111,7 +111,7 @@ export function PerakendeMagazaMerkezi() {
         <div className={`${crmCard} p-5`}>
           <h2 className="text-base font-semibold text-crm-text">Deneyim modülü bayrakları</h2>
           <p className="mt-1 text-sm text-crm-muted">
-            Demo: üretimde mağaza şubesi, kullanıcı ve POS oturumu ile bağlanır.
+            Bu sürüm yerelde çalışır; üretimde mağaza şubesi, kullanıcı ve POS oturumu ile bağlanır.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {BAYRAKLAR.map(({ label, key }) => (
@@ -131,14 +131,14 @@ export function PerakendeMagazaMerkezi() {
       {sekme === 'performans' && (
         <div className="space-y-4">
           <section className={`${crmCard} p-5`}>
-            <h2 className="text-base font-semibold text-crm-text">Örnek mağaza KPI (demo)</h2>
+            <h2 className="text-base font-semibold text-crm-text">Mağaza KPI</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-lg border border-crm-border p-3">
                 <p className="text-xs text-crm-muted">Dönüşüm (teklif → satış)</p>
                 <p className="mt-1 text-2xl font-semibold text-crm-text">%24</p>
               </div>
               <div className="rounded-lg border border-crm-border p-3">
-                <p className="text-xs text-crm-muted">Yoğun saat (örnek)</p>
+                <p className="text-xs text-crm-muted">Yoğun saat</p>
                 <p className="mt-1 text-lg font-semibold text-crm-text">14:00–17:00</p>
               </div>
               <div className="rounded-lg border border-crm-border p-3">

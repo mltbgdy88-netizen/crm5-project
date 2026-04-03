@@ -16,12 +16,14 @@ import { TeklifDuzenle } from './pages/TeklifDuzenle'
 import { HizliSatis } from './pages/HizliSatis'
 import { SatisArsivi } from './pages/SatisArsivi'
 import { SatisHedefleri } from './pages/SatisHedefleri'
+import { SatisPerformans } from './pages/SatisPerformans'
 import { Finans } from './pages/Finans'
 import { MusteriEkstre } from './pages/MusteriEkstre'
 import { OdemeYonlendirme } from './pages/OdemeYonlendirme'
 import { DepoPanel } from './pages/DepoPanel'
 import { DepoIsEmriDetay } from './pages/DepoIsEmriDetay'
 import { DepoArsivi } from './pages/DepoArsivi'
+import { TedarikOzet } from './pages/TedarikOzet'
 import { WhatsAppMerkezi } from './pages/WhatsAppMerkezi'
 import { WhatsappSiparisler } from './pages/WhatsappSiparisler'
 import { WhatsappSiparisDetay } from './pages/WhatsappSiparisDetay'
@@ -160,6 +162,14 @@ export default function App() {
               element={
                 <RequireModul modul="satis">
                   <SatisHedefleri />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="satis-performans"
+              element={
+                <RequireModul modul="satis">
+                  <SatisPerformans />
                 </RequireModul>
               }
             />
@@ -444,6 +454,14 @@ export default function App() {
               element={
                 <RequireModul modul="depo">
                   <DepoArsivi />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="tedarik"
+              element={
+                <RequireModul modul="depo">
+                  <TedarikOzet />
                 </RequireModul>
               }
             />

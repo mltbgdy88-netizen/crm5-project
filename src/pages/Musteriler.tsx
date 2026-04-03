@@ -155,7 +155,7 @@ export function Musteriler() {
                   colSpan={8}
                   className="px-4 py-12 text-center text-crm-muted"
                 >
-                  Müşteri yok. Yeni müşteri oluşturun.
+                  Henüz müşteri kaydı yok. Yeni müşteri ekleyin.
                 </td>
               </tr>
             ) : (

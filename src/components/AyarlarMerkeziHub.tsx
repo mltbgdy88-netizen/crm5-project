@@ -46,8 +46,7 @@ export function AyarlarMerkeziHub() {
       <VeriYerelVeYedekKarti />
       {aramaSonuclari.length === 0 ? (
         <p className="rounded-xl border border-dashed border-crm-border bg-crm-sidebar/20 px-4 py-10 text-center text-sm text-crm-muted">
-          Aramanızla eşleşen modül yok. Farklı bir metin deneyin veya aramayı
-          temizleyin.
+          Sonuç yok. Aramayı değiştirin veya temizleyin.
         </p>
       ) : (
         <div

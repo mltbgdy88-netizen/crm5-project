@@ -11,9 +11,9 @@ export const crmPrimaryBtn =
 export const crmGhostBtn =
   'rounded-lg border border-[#e6e9ef] bg-white px-4 py-2 text-sm font-medium text-[#676879] shadow-sm transition-colors hover:bg-[#f5f6f8]'
 
-/** İkincil eylem — modül kartı CTA vb. (ghost’tan daha seçilebilir) */
+/** İkincil eylem — modül kartı CTA vb.; ghost’tan daha belirgin (marka çerçeve + hafif gölge) */
 export const crmSecondaryBtn =
-  'rounded-lg border border-crm-border bg-[color-mix(in_oklab,var(--color-crm-accent)_26%,var(--color-crm-surface))] px-4 py-2 text-sm font-semibold text-crm-text shadow-sm transition-colors hover:bg-[color-mix(in_oklab,var(--color-crm-accent)_42%,var(--color-crm-surface))] hover:border-crm-brand/25 active:bg-crm-accent'
+  'rounded-lg border border-[color-mix(in_oklab,var(--color-crm-brand)_32%,var(--color-crm-border))] bg-[color-mix(in_oklab,var(--color-crm-accent)_36%,var(--color-crm-surface))] px-4 py-2 text-sm font-semibold text-crm-text shadow-sm shadow-[color-mix(in_oklab,var(--color-crm-brand)_12%,transparent)] transition-[color,background-color,border-color,box-shadow] duration-150 hover:bg-[color-mix(in_oklab,var(--color-crm-accent)_52%,var(--color-crm-surface))] hover:border-[color-mix(in_oklab,var(--color-crm-brand)_48%,var(--color-crm-border))] hover:shadow-md hover:shadow-[color-mix(in_oklab,var(--color-crm-brand)_14%,transparent)] active:bg-crm-accent'
 
 export const crmCard =
   'rounded-xl border border-[#e6e9ef] bg-white shadow-sm'
@@ -36,39 +36,52 @@ export const crmTextDanger =
 export const crmTextAction =
   'text-sm font-medium text-[#237078] hover:text-[#1a5c63]'
 
-/** Sol menü — grup başlığı */
+/** Sol menü — grup başlığı (daha okunaklı hiyerarşi, hafif çerçeve) */
 export const crmNavGroupLabel =
-  'mx-1 mb-0.5 rounded-md bg-[color-mix(in_oklab,var(--color-crm-border)_42%,var(--color-crm-canvas))] px-2.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-black [html.theme-saas-koyu_&]:text-crm-text'
+  'mx-1 mb-1 rounded-lg border border-crm-border/70 bg-[color-mix(in_oklab,var(--color-crm-sidebar)_55%,var(--color-crm-canvas))] px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-crm-text [html.theme-saas-koyu_&]:border-crm-border [html.theme-saas-koyu_&]:bg-[color-mix(in_oklab,var(--color-crm-sidebar)_80%,var(--color-crm-canvas))]'
 
 const crmNavItemBase =
-  'flex items-center gap-2.5 rounded-r-lg rounded-l-md border-l-2 py-2 pl-2.5 pr-3 text-sm font-medium transition-colors'
+  'flex items-center gap-2.5 rounded-r-lg rounded-l-md border-l-[3px] py-2 pl-2.5 pr-3 text-sm transition-[color,background-color,border-color,box-shadow] duration-150'
 
-/** Sol menü — pasif satır (hover’da sol çizgi + mint zemin) */
-export const crmNavItem = `${crmNavItemBase} border-l-transparent text-crm-muted hover:border-l-crm-border/90 hover:bg-crm-mint-hero/85 hover:text-crm-text`
+/** Sol menü — pasif satır (hover’da belirgin mint + sol vurgu) */
+export const crmNavItem = `${crmNavItemBase} border-l-transparent font-medium text-crm-muted hover:border-l-[color-mix(in_oklab,var(--color-crm-brand)_45%,transparent)] hover:bg-[color-mix(in_oklab,var(--color-crm-accent)_28%,var(--color-crm-mint-hero))] hover:text-crm-text`
 
-/** Sol menü — aktif satır (kurumsal marka rengi sol şerit); crmNavItem ile birlikte kullanılmaz */
-export const crmNavItemActive = `${crmNavItemBase} border-l-crm-brand bg-crm-accent text-crm-text shadow-sm ring-1 ring-crm-border/60 hover:bg-crm-accent-hover`
+/** Sol menü — aktif satır; crmNavItem ile birlikte kullanılmaz */
+export const crmNavItemActive = `${crmNavItemBase} border-l-crm-brand font-semibold text-crm-text shadow-sm ring-1 ring-[color-mix(in_oklab,var(--color-crm-brand)_22%,var(--color-crm-border))] bg-[color-mix(in_oklab,var(--color-crm-accent)_52%,var(--color-crm-surface))] hover:bg-crm-accent-hover hover:ring-[color-mix(in_oklab,var(--color-crm-brand)_28%,var(--color-crm-border))]`
 
 /** Üst çubuk ikon düğmesi */
 export const crmTopbarIconBtn =
   'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-crm-border bg-crm-surface text-crm-muted transition hover:bg-crm-canvas hover:text-crm-text'
 
-/** Rozet (bildirim sayısı) */
+/** Rozet (bildirim sayısı) — hafif çerçeve ile daha seçilebilir */
 export const crmBadge =
-  'inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--color-crm-indigo)_18%,transparent)] px-1 text-[10px] font-bold text-crm-indigo'
+  'inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--color-crm-indigo)_22%,var(--color-crm-surface))] px-1 text-[10px] font-bold text-crm-indigo ring-1 ring-[color-mix(in_oklab,var(--color-crm-indigo)_28%,var(--color-crm-border))] shadow-sm'
 
-/** Durum etiketi — ortak taban (düşük doygunluk) */
+/**
+ * Durum rozeti tabanı — düşük doygunluk, kurumsal ton.
+ * Anlamsal üçlü: crmStatusNeutral (nötr) · crmStatusAttention (dikkat) · crmStatusPositive (olumlu).
+ */
 export const crmStatusPillBase =
-  'inline-flex max-w-full items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight tabular-nums ring-1'
+  'inline-flex max-w-full items-center rounded-md px-2 py-0.5 text-[11px] font-semibold leading-tight tabular-nums ring-1 shadow-[0_1px_0_color-mix(in_oklab,var(--color-crm-text)_6%,transparent)]'
 
-/** Nötr durum (taslak, iptal, genel) */
-export const crmStatusNeutral = `${crmStatusPillBase} bg-[color-mix(in_oklab,var(--color-crm-muted)_12%,var(--color-crm-surface))] text-crm-text ring-crm-border/70`
+/** Nötr — taslak, iptal, genel süreç */
+export const crmStatusNeutral = `${crmStatusPillBase} bg-[color-mix(in_oklab,var(--color-crm-muted)_14%,var(--color-crm-surface))] text-crm-text ring-crm-border`
 
-/** Dikkat / beklemede (onay, sıcak fırsat) */
-export const crmStatusAttention = `${crmStatusPillBase} bg-[color-mix(in_oklab,var(--color-crm-warning)_14%,var(--color-crm-surface))] text-[color-mix(in_oklab,var(--color-crm-warning)_38%,var(--color-crm-text))] ring-[color-mix(in_oklab,var(--color-crm-warning)_28%,var(--color-crm-border))]`
+/** Dikkat — onay bekliyor, beklemede, sıcak fırsat */
+export const crmStatusAttention = `${crmStatusPillBase} bg-[color-mix(in_oklab,var(--color-crm-warning)_18%,var(--color-crm-surface))] text-[color-mix(in_oklab,var(--color-crm-warning)_42%,var(--color-crm-text))] ring-[color-mix(in_oklab,var(--color-crm-warning)_32%,var(--color-crm-border))]`
 
-/** Olumlu tamamlandı */
-export const crmStatusPositive = `${crmStatusPillBase} bg-[color-mix(in_oklab,var(--color-crm-success)_12%,var(--color-crm-surface))] text-[color-mix(in_oklab,var(--color-crm-success)_42%,var(--color-crm-text))] ring-[color-mix(in_oklab,var(--color-crm-success)_26%,var(--color-crm-border))]`
+/** Olumlu — onaylandı, tamamlandı */
+export const crmStatusPositive = `${crmStatusPillBase} bg-[color-mix(in_oklab,var(--color-crm-success)_16%,var(--color-crm-surface))] text-[color-mix(in_oklab,var(--color-crm-success)_48%,var(--color-crm-text))] ring-[color-mix(in_oklab,var(--color-crm-success)_30%,var(--color-crm-border))]`
+
+/**
+ * Anlamsal durum rozetleri — tek nesneden seçim (ör. tablo / filtre).
+ * Aynı sınıflar: neutral ≈ nötr, attention ≈ dikkat, positive ≈ olumlu.
+ */
+export const crmDurumRozeti = {
+  neutral: crmStatusNeutral,
+  attention: crmStatusAttention,
+  positive: crmStatusPositive,
+} as const
 
 /** Sayfa üst kabuğu — başlık bandı */
 export const crmPageHeader =

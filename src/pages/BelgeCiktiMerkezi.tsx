@@ -47,7 +47,7 @@ export function BelgeCiktiMerkezi() {
     belgeKaydiEkle({
       no,
       belgeTipi: tip,
-      musteri: 'Demo müşteri',
+      musteri: 'Örnek müşteri',
       durum: kanal === 'manuel' ? 'hazirlandi' : 'gonderildi',
       kanal,
     })
@@ -191,7 +191,7 @@ export function BelgeCiktiMerkezi() {
             </select>
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" className={crmPrimaryBtn} onClick={ornekBelgeUret}>
-                Örnek belge üret
+                Taslak belge oluştur
               </button>
               <button type="button" className={crmGhostBtn} onClick={() => setSekme('durum')}>
                 Durum takibine git

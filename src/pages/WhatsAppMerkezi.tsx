@@ -293,7 +293,7 @@ export function WhatsAppMerkezi() {
                   gorevAyarGuncelle({ durumBildirimi: e.target.checked })
                 }
               />
-              Görev durumu değişince tarayıcı bildirimi (demo)
+              Görev durumu değişince tarayıcı bildirimi
             </label>
             <p className="text-xs text-crm-muted">
               Fiş, makbuz, ekstre ve belge gönderimi için aşağıdaki otomasyon
@@ -497,7 +497,7 @@ export function WhatsAppMerkezi() {
               )
             }}
           >
-            İlk müşteride wa.me aç (örnek)
+            İlk müşteride wa.me aç
           </button>
         </div>
       </section>
@@ -505,7 +505,7 @@ export function WhatsAppMerkezi() {
       <section className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-base font-semibold text-crm-text">Mesaj kuyruğu</h2>
         <button type="button" className={crmGhostBtn} onClick={kuyrugaOrnekEkle}>
-          Örnek satır ekle
+          Kuyruğa test satırı ekle
         </button>
       </section>
       <div className={crmTableWrap}>
@@ -524,8 +524,8 @@ export function WhatsAppMerkezi() {
             {whatsappKuyruk.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-4 py-8 text-center text-crm-muted">
-                  Kuyruk boş. Kampanya veya örnek ekleyin; köprü gönderimini
-                  bağladığınızda buradan işlenir.
+                  Kuyruk boş. Kampanya veya test satırı ekleyin; köprü bağlandığında
+                  gönderimler buradan işlenir.
                 </td>
               </tr>
             ) : (

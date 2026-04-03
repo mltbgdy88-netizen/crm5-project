@@ -579,6 +579,9 @@ export function generateDemoSeed(): CrmData {
     whatsappSiparisTalepleri,
     gorevler,
     gorevAyar: varsayilanGorevAyar(),
+    tedarikciler: [
+      { id: 'demo-ted-1', ad: 'Demo Tedarik A.Ş.', not: 'Örnek kayıt' },
+    ],
   }
 
   return migrateCrmDataAfterLoad(raw)

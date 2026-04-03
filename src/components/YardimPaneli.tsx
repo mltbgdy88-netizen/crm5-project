@@ -37,7 +37,7 @@ export function YardimPaneli({
             'Kullanıcı ve roller yerel olarak saklanır; üretimde merkezi dizin ve SSO kullanılır.',
             'Modül ve işlem matrisi sunumda ölçeklenebilirlik göstergesidir.',
             'Şube ataması veri filtrelemesi için sunucu tarafı ile tamamlanır.',
-            'Aktivite günlüğü demoda tarayıcıda; denetim için immutable log gerekir.',
+            'Aktivite günlüğü bu sürümde tarayıcıda tutulur; denetim için merkezi günlük planlanır.',
           ],
         }
 
@@ -57,7 +57,7 @@ export function YardimPaneli({
           baslik: 'KVKK & kurumsal güven',
           maddeler: [
             'Politika metinleri ve rıza listesi bu tarayıcıda taslak olarak saklanır; üretimde merkezi politika motoru ve hukuk onayı kullanılır.',
-            'Denetim ve mini log demoda yerel; canlıda değiştirilemez (WORM) ve SIEM entegrasyonu hedeflenir.',
+            'Denetim günlüğü bu sürümde yerel tutulur; üretimde değiştirilemez kayıt ve SIEM entegrasyonu hedeflenir.',
             'Maskeleme ve hassas alan bayrakları ürün genelinde uygulanmak üzere tasarlanmıştır.',
             'Yedekleme ayrıntısı SaaS & kurulum sayfasında; KVKK ile uyumlu saklama süreleri ayrıca tanımlanır.',
             'Yurt dışı aktarım metni KVKK m.9 çerçevesinde hukuk birimi ile güncellenir.',
@@ -70,7 +70,7 @@ export function YardimPaneli({
             'PDF, fiş, makbuz, teslim belgesi ve ekstre çıktıları tek merkezden yönetilir.',
             'Belge şablonları, firma logosu ve numaralandırma standartları bu akışın temelidir.',
             'E-posta ve WhatsApp gönderimleri belge durumuna yansır; teslim/ulaştı takibi yapılır.',
-            'Toplu çıktı alma ve arşivleme demoda yerel kayıtlarla, üretimde merkezi arşiv ile çalışır.',
+            'Toplu çıktı ve arşiv bu sürümde yerel kayıtlarla; üretimde merkezi arşiv hedeflenir.',
             'Fatura bağlantıları ERP entegrasyon katmanı ile eşlenir.',
           ],
         }
@@ -82,7 +82,7 @@ export function YardimPaneli({
             'İlk 5 adım rehberi aktivasyon süresini kısaltır; yöneticinin ilk hafta kontrol listesidir.',
             'Sol menüden Onboarding modülüne giderek checklist, roller ve kaynaklara ulaşırsınız; ürün içi yönlendirme açıksa ana sayfada bağlamsal öneriler gösterilebilir.',
             'Rol bazlı eğitim akışları (temsilci/depocu/muhasebe) farklı onboarding ihtiyaçlarını kapsar.',
-            'Örnek veri seti ve demo senaryoları satıştan operasyona uçtan uca kullanım gösterir.',
+            'Örnek veri ve senaryolar satıştan operasyona uçtan uca akışı anlatır.',
             'Kurulum kılavuzu, yardım merkezi ve eğitim videoları dış kaynak bağlantılarıyla erişilir.',
           ],
         }
@@ -91,7 +91,7 @@ export function YardimPaneli({
           baslik: 'Modül haritası',
           maddeler: [
             'Sol menüden modül gruplarına veya Tüm Modüller’e giderek kartlar üzerinden sayfalara ulaşırsınız.',
-            'Durum rozetleri (aktif, geliştirme, demo) kayıt meta verisidir; yetkilendirme ayrı katmanda uygulanır.',
+            'Durum rozetleri (aktif, yakında, önizleme) bilgilendiricidir; yetki ayrı katmanda uygulanır.',
             'Route’u olmayan maddeler güvenli bilgi ekranına yönlendirilir; hata üretmez.',
             'Ctrl+K ile hızlı aramadan doğrudan modül yollarına gidebilirsiniz.',
           ],
@@ -167,7 +167,7 @@ export function YardimPaneli({
           baslik: 'SaaS & kurulum',
           maddeler: [
             'Çok kiracılı mimari, plan ve paket modülleri sunumda strateji tablosuyla özetlenir; üretimde ayrı kiracı kimliği ve API anahtarı kullanılır.',
-            'Dedicated veritabanı ve tam izolasyon üst planlarda; demo yerel depoda tek kiracı simülasyonu.',
+            'Dedicated veritabanı ve tam izolasyon üst planlarda; bu kurulum tek kiracı yerel çalışır.',
             'JSON dışa / içe aktarma bu tarayıcıda yedek ve taşıma için; üretimde zamanlanmış yedek ve bölgesel replikasyon.',
             'İlk kurulum sihirbazı tema, logo, belge ve WhatsApp bağlantıları için taslak alanlar sunar.',
             'Kotalar ve deneme süresi plana göre; gerçek faturalama ödeme sağlayıcısı ile entegre edilir.',

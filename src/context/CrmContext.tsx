@@ -87,6 +87,7 @@ import type {
   StockReservation,
   Satis,
   SatisHedefi,
+  Tedarikci,
   TahsilatFisi,
   TahsilatKanali,
   Teklif,
@@ -299,6 +300,10 @@ type CrmContextValue = {
   addSatisHedefi: (p: Omit<SatisHedefi, 'id'>) => SatisHedefi
   updateSatisHedefi: (id: string, p: Partial<SatisHedefi>) => void
   deleteSatisHedefi: (id: string) => void
+  tedarikciler: Tedarikci[]
+  addTedarikci: (p: Omit<Tedarikci, 'id'>) => Tedarikci
+  updateTedarikci: (id: string, p: Partial<Pick<Tedarikci, 'ad' | 'not'>>) => void
+  deleteTedarikci: (id: string) => void
   whatsappSablonlar: WhatsappSablon[]
   whatsappOtomasyon: WhatsappOtomasyonAyar
   whatsappKuyruk: WhatsappKuyrukKaydi[]
@@ -1952,6 +1957,44 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     }))
   }, [])
 
+  const addTedarikci = useCallback((p: Omit<Tedarikci, 'id'>) => {
+    const row: Tedarikci = {
+      id: newId(),
+      ad: p.ad.trim(),
+      not: p.not.trim(),
+    }
+    setData((d) => ({
+      ...d,
+      tedarikciler: [...(d.tedarikciler ?? []), row],
+    }))
+    return row
+  }, [])
+
+  const updateTedarikci = useCallback(
+    (id: string, p: Partial<Pick<Tedarikci, 'ad' | 'not'>>) => {
+      setData((d) => ({
+        ...d,
+        tedarikciler: (d.tedarikciler ?? []).map((t) =>
+          t.id === id
+            ? {
+                ...t,
+                ...(p.ad !== undefined ? { ad: p.ad.trim() } : {}),
+                ...(p.not !== undefined ? { not: p.not.trim() } : {}),
+              }
+            : t,
+        ),
+      }))
+    },
+    [],
+  )
+
+  const deleteTedarikci = useCallback((id: string) => {
+    setData((d) => ({
+      ...d,
+      tedarikciler: (d.tedarikciler ?? []).filter((t) => t.id !== id),
+    }))
+  }, [])
+
   const value = useMemo<CrmContextValue>(
     () => ({
       data,
@@ -2039,6 +2082,10 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       addSatisHedefi,
       updateSatisHedefi,
       deleteSatisHedefi,
+      tedarikciler: data.tedarikciler ?? [],
+      addTedarikci,
+      updateTedarikci,
+      deleteTedarikci,
       gorevler: data.gorevler ?? [],
       gorevAyar: { ...varsayilanGorevAyar(), ...data.gorevAyar },
       addGorev,
@@ -2129,6 +2176,9 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       addSatisHedefi,
       updateSatisHedefi,
       deleteSatisHedefi,
+      addTedarikci,
+      updateTedarikci,
+      deleteTedarikci,
       addGorev,
       updateGorev,
       deleteGorev,

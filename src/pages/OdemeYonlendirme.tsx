@@ -33,7 +33,7 @@ export function OdemeYonlendirme() {
       <div className="mx-auto max-w-lg pt-12">
         <div className={`${crmCard} space-y-5 p-8`}>
           <p className="text-xs font-semibold uppercase tracking-wide text-crm-muted">
-            Güvenli ödeme (demo)
+            Güvenli ödeme
           </p>
           <h1 className="text-xl font-semibold text-crm-text">
             {m?.unvan ?? 'Müşteri'}

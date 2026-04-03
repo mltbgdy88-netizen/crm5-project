@@ -77,6 +77,7 @@ export function migrateCrmDataAfterLoad(data: CrmData): CrmData {
   }
   d = {
     ...d,
+    tedarikciler: d.tedarikciler ?? [],
     teklifler: d.teklifler.map(migrateTeklif),
   }
   return d

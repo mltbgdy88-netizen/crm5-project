@@ -6,9 +6,12 @@ import {
   STRATEJI_KAPSAM_OZETI,
   type ConnectorTanimi,
 } from '../lib/entegrasyonTipleri'
+import type { ErpHealthSonuc } from '../lib/erp/erpBaglantiTipleri'
+import { mockErpBaglantiProvider } from '../lib/erp/mockErpBaglanti'
 import {
   entegrasyonOku,
   entegrasyonYaz,
+  type EntegrasyonAktifKaynak,
   type EntegrasyonDepo,
 } from '../lib/entegrasyonDepolama'
 import {
@@ -20,6 +23,12 @@ import {
   crmPageTitle,
   crmPrimaryBtn,
 } from '../ui/crmUi'
+
+const AKTIF_KAYNAK_SECENEKLER: { id: EntegrasyonAktifKaynak; label: string }[] = [
+  { id: 'yok', label: 'Yok (henüz hedef seçilmedi)' },
+  { id: 'wolvox', label: 'Wolvox 9 taslağı' },
+  { id: 'genel', label: 'Genel ERP taslağı' },
+]
 
 function ConnectorKarti({ c }: { c: ConnectorTanimi }) {
   const [acik, setAcik] = useState(false)
@@ -59,10 +68,27 @@ function ConnectorKarti({ c }: { c: ConnectorTanimi }) {
 
 export function EntegrasyonMerkezi() {
   const [depo, setDepo] = useState<EntegrasyonDepo>(() => entegrasyonOku())
+  const [healthSonuc, setHealthSonuc] = useState<ErpHealthSonuc | null>(null)
+  const [healthYukleniyor, setHealthYukleniyor] = useState(false)
 
   useEffect(() => {
     entegrasyonYaz(depo)
   }, [depo])
+
+  function aktifKaynakSec(k: EntegrasyonAktifKaynak) {
+    setDepo((d) => ({ ...d, aktifKaynak: k }))
+  }
+
+  async function mockHealthDene() {
+    setHealthYukleniyor(true)
+    setHealthSonuc(null)
+    try {
+      const r = await mockErpBaglantiProvider.checkHealth(depo)
+      setHealthSonuc(r)
+    } finally {
+      setHealthYukleniyor(false)
+    }
+  }
 
   function wolvoxPatch(p: Partial<EntegrasyonDepo['wolvox']>) {
     setDepo((d) => ({ ...d, wolvox: { ...d.wolvox, ...p } }))
@@ -92,7 +118,71 @@ export function EntegrasyonMerkezi() {
           </strong>{' '}
           entegrasyon veri taşır ve durum senkronlar.
         </p>
+        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          <strong>Canlı ERP bağlantısı yok:</strong> Bu sayfadaki kontroller taslak
+          ayarlar ve yerel yapılandırma kontrolü içindir; tarayıcıdan Wolvox veya ERP
+          sunucusuna gerçek çağrı yapılmaz.
+        </p>
       </div>
+
+      <section className={`${crmCard} space-y-4 p-5`}>
+        <h2 className="text-base font-semibold text-crm-text">
+          ERP yapılandırması
+        </h2>
+        <p className="text-sm text-crm-muted">
+          Aktif hedef, hangi köprü taslağının kullanılacağını belirler. Gerçek zamanlı
+          senkron ve sunucu doğrulaması ayrıca etkinleştirilir.
+        </p>
+        <div>
+          <span className={crmLabel}>Aktif ERP kaynağı (taslak)</span>
+          <div className="mt-2 flex flex-wrap gap-4">
+            {AKTIF_KAYNAK_SECENEKLER.map((s) => (
+              <label
+                key={s.id}
+                className="flex cursor-pointer items-center gap-2 text-sm text-crm-text"
+              >
+                <input
+                  type="radio"
+                  name="aktifKaynak"
+                  checked={depo.aktifKaynak === s.id}
+                  onChange={() => aktifKaynakSec(s.id)}
+                />
+                {s.label}
+              </label>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className={crmPrimaryBtn}
+            disabled={healthYukleniyor}
+            onClick={() => void mockHealthDene()}
+          >
+            {healthYukleniyor ? 'Kontrol ediliyor…' : 'Yapılandırmayı kontrol et'}
+          </button>
+        </div>
+        {healthSonuc ? (
+          <div
+            className={`rounded-lg border px-4 py-3 text-sm ${
+              healthSonuc.ok
+                ? 'border-[#c5e4e7] bg-[#f8fcfc] text-crm-text'
+                : 'border-crm-border bg-crm-canvas text-crm-muted'
+            }`}
+            role="status"
+          >
+            <p className="font-medium text-crm-text">
+              {healthSonuc.ok ? 'Kontrol: tamam' : 'Kontrol: eksik veya uyarı'}
+            </p>
+            <p className="mt-1 text-crm-muted">{healthSonuc.mesaj}</p>
+            <p className="mt-2 text-xs text-crm-muted">
+              Kaynak:{' '}
+              {healthSonuc.kaynak === 'mock' ? 'Taslak' : healthSonuc.kaynak} ·{' '}
+              {healthSonuc.zamanDamgasi}
+            </p>
+          </div>
+        ) : null}
+      </section>
 
       <div className={`${crmCard} border-l-4 border-[#237078] p-5`}>
         <h2 className="text-sm font-semibold text-crm-text">Connector mimarisi</h2>
@@ -114,11 +204,11 @@ export function EntegrasyonMerkezi() {
       <div className={`${crmCard} overflow-hidden`}>
         <div className="border-b border-crm-border bg-[#fafbfc] px-5 py-4">
           <h2 className="text-base font-semibold text-crm-text">
-            Ürün stratejisi — kapsam özeti (§11)
+            Entegrasyon kapsam özeti
           </h2>
           <p className="mt-1 text-xs text-crm-muted">
-            ERP entegrasyonu ürünün merkezinde; aşağıdaki satırlar yol haritanızla
-            hizalıdır. Ticari sunumda bu tablo doğrudan kullanılabilir.
+            ERP bağlantısı ürünün merkezinde; aşağıdaki satırlar yol haritası ile
+            hizalıdır.
           </p>
         </div>
         <div className="overflow-x-auto">

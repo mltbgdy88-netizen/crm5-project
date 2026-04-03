@@ -97,7 +97,7 @@ export function OnboardingMerkezi() {
 
   function ornekVeriAktifEt() {
     setD((x) => ({ ...x, ornekVeriSetiHazir: true }))
-    onboardingLogEkle('ornek_veri', 'Örnek veri seti hazır olarak işaretlendi.')
+    onboardingLogEkle('ornek_veri', 'Örnek veri hazır olarak işaretlendi.')
     setLoglar(onboardingLogOku())
   }
 
@@ -468,7 +468,7 @@ export function OnboardingMerkezi() {
                   </label>
                 </section>
                 <section className={`${crmCard} p-5`}>
-                  <h2 className="text-base font-semibold text-crm-text">Demo ve örnek veri</h2>
+                  <h2 className="text-base font-semibold text-crm-text">Örnek veri işareti</h2>
                   <p className="mt-1 text-sm text-crm-muted">
                     Durum: {d.ornekVeriSetiHazir ? 'Hazır' : 'Hazır değil'}
                   </p>
@@ -591,8 +591,8 @@ export function OnboardingMerkezi() {
             </ul>
           </div>
           <div className="rounded-xl border border-dashed border-crm-border bg-crm-sidebar/20 p-4 text-sm text-crm-muted">
-            <strong className="text-crm-text">Not:</strong> Bu ekran demo verisiyle çalışır;
-            atamalar ve SLA üretim ortamında iş listesi veya ticket sistemi ile entegre edilir.
+            <strong className="text-crm-text">Not:</strong> Bu ekrandaki kontroller yerel
+            rehber içindir; atamalar ve SLA üretimde iş listesi veya ticket ile entegre edilir.
           </div>
         </aside>
       </div>
