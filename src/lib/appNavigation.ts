@@ -24,6 +24,7 @@ export const APP_NAV_GROUPS: AppNavGroup[] = [
     label: 'Bugün',
     items: [
       { to: '/', label: 'İş masası', modul: 'ana_sayfa', end: true },
+      { to: '/tasarim-ornek', label: 'Geniş pano', modul: 'ana_sayfa' },
     ],
   },
   {

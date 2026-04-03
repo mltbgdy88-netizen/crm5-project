@@ -1,8 +1,14 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCrm } from '../context/CrmContext'
 import {
+  aktifOrgKullanicisi,
+  orgYonetimOku,
+  ORG_YONETIM_GUNCELLENDI,
+} from '../lib/orgYonetimiDepolama'
+import {
   bugunYapilacaklar,
+  GOREV_FILTRE_ATANAN_STATE_KEY,
   gorevAcik,
   gorevTamamlanmaOrani,
   isoSadeceGun,
@@ -60,6 +66,10 @@ function bosGorevForm(
 }
 
 export function Gorevler() {
+  const navigate = useNavigate()
+  const { state: locState } = useLocation() as {
+    state: Partial<Record<typeof GOREV_FILTRE_ATANAN_STATE_KEY, string>> | null
+  }
   const {
     gorevler,
     gorevAyar,
@@ -74,6 +84,28 @@ export function Gorevler() {
     customerById,
   } = useCrm()
 
+  const [orgV, setOrgV] = useState(0)
+  useEffect(() => {
+    const fn = () => setOrgV((x) => x + 1)
+    window.addEventListener(ORG_YONETIM_GUNCELLENDI, fn)
+    window.addEventListener('storage', fn)
+    return () => {
+      window.removeEventListener(ORG_YONETIM_GUNCELLENDI, fn)
+      window.removeEventListener('storage', fn)
+    }
+  }, [])
+  const org = useMemo(() => orgYonetimOku(), [orgV])
+
+  const baslangicFiltreAtanan = locState?.[GOREV_FILTRE_ATANAN_STATE_KEY]
+
+  const orgKullaniciSecenekleri = useMemo(
+    () =>
+      [...org.kullanicilar]
+        .filter((u) => u.aktif)
+        .sort((a, b) => a.ad.localeCompare(b.ad, 'tr')),
+    [org.kullanicilar],
+  )
+
   const bugun = isoSadeceGun(new Date().toISOString())
   const [filtreAtanan, setFiltreAtanan] = useState('')
   const [filtreDurum, setFiltreDurum] = useState<GorevDurum | ''>('')
@@ -82,6 +114,13 @@ export function Gorevler() {
   const [notMetin, setNotMetin] = useState('')
   const [notYazar, setNotYazar] = useState('Ekip')
   const [detayId, setDetayId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const s = baslangicFiltreAtanan?.trim()
+    if (!s) return
+    setFiltreAtanan(s)
+    navigate('/gorevler', { replace: true, state: {} })
+  }, [baslangicFiltreAtanan, navigate])
 
   const bugunListe = useMemo(() => bugunYapilacaklar(gorevler), [gorevler])
   const oran = useMemo(() => gorevTamamlanmaOrani(gorevler), [gorevler])
@@ -109,7 +148,11 @@ export function Gorevler() {
   )
 
   function acYeni() {
-    setForm(bosGorevForm(bugun, bugun))
+    const ku = aktifOrgKullanicisi(org)
+    setForm({
+      ...bosGorevForm(bugun, bugun),
+      atananKisi: ku?.ad ?? '',
+    })
     setModal('yeni')
   }
 
@@ -146,14 +189,25 @@ export function Gorevler() {
         ...form,
         baslik: form.baslik.trim(),
         aciklama: form.aciklama.trim(),
+        atananKisi: form.atananKisi.trim(),
         olusturanKisi: form.olusturanKisi.trim() || 'Ben',
       })
     } else if (modal && typeof modal === 'object') {
+      const eskiAtanan = modal.atananKisi.trim()
+      const yeniAtanan = form.atananKisi.trim()
       updateGorev(modal.id, {
         ...form,
         baslik: form.baslik.trim(),
         aciklama: form.aciklama.trim(),
+        atananKisi: yeniAtanan,
       })
+      if (eskiAtanan !== yeniAtanan) {
+        const devreden = aktifOrgKullanicisi(org)?.ad ?? 'Sistem'
+        const metin = eskiAtanan
+          ? `Devretme: "${eskiAtanan}" → "${yeniAtanan || '—'}"`
+          : `Atama: "${yeniAtanan || '—'}"`
+        gorevNotEkle(modal.id, { yazar: devreden, metin })
+      }
     }
     setModal(null)
   }
@@ -547,15 +601,39 @@ export function Gorevler() {
               }
             />
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
-              <label className={crmLabel}>Atanan</label>
+              <label className={crmLabel}>Org kullanıcısı (hızlı seçim)</label>
+              <select
+                className={crmInput}
+                value={
+                  orgKullaniciSecenekleri.find(
+                    (u) =>
+                      u.ad.trim().toLocaleLowerCase('tr') ===
+                      form.atananKisi.trim().toLocaleLowerCase('tr'),
+                  )?.ad ?? ''
+                }
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, atananKisi: e.target.value }))
+                }
+              >
+                <option value="">— Elle yazın (liste dışı)</option>
+                {orgKullaniciSecenekleri.map((u) => (
+                  <option key={u.id} value={u.ad}>
+                    {u.ad}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={crmLabel}>Atanan adı (serbest metin)</label>
               <input
                 className={crmInput}
                 value={form.atananKisi}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, atananKisi: e.target.value }))
                 }
+                placeholder="Liste dışı isim veya seçimi düzenleyin"
               />
             </div>
             <div>

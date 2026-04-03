@@ -1,11 +1,18 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCrm } from '../context/CrmContext'
-import { TEKLIF_DURUM_LABEL, type Teklif } from '../types'
+import {
+  TEKLIF_DURUM_LABEL,
+  type Teklif,
+  type TeklifDurum,
+} from '../types'
 import {
   crmInput,
   crmLabel,
   crmPrimaryBtn,
+  crmStatusAttention,
+  crmStatusNeutral,
+  crmStatusPositive,
   crmTableHead,
   crmTableWrap,
   crmTextDanger,
@@ -16,6 +23,19 @@ import { tutarFormatla } from '../lib/format'
 import { kdvBol, teklifAraToplamKdvHaric } from '../lib/teklifHesap'
 
 type TeklifSiralama = 'guncel' | 'sicak_once' | 'kapanis_azalan'
+
+function teklifDurumPillClass(d: TeklifDurum): string {
+  switch (d) {
+    case 'onaylandi':
+    case 'satisa_donustu':
+      return crmStatusPositive
+    case 'onay_bekliyor':
+    case 'gonderildi':
+      return crmStatusAttention
+    default:
+      return crmStatusNeutral
+  }
+}
 
 function teklifleriSirala(liste: Teklif[], mod: TeklifSiralama): Teklif[] {
   const kopya = [...liste]
@@ -192,15 +212,15 @@ export function Teklifler() {
                     <td className="px-4 py-3 text-crm-muted">
                       {t.saticiAdi || '—'}
                     </td>
-                    <td className="px-4 py-3 text-crm-muted">
-                      {TEKLIF_DURUM_LABEL[t.durum]}
+                    <td className="px-4 py-3">
+                      <span className={teklifDurumPillClass(t.durum)}>
+                        {TEKLIF_DURUM_LABEL[t.durum]}
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-center text-xs text-crm-muted">
                       <div className="flex flex-col items-center gap-1">
                         {t.sicakFirsat ? (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
-                            Sıcak
-                          </span>
+                          <span className={crmStatusAttention}>Sıcak</span>
                         ) : (
                           <span className="text-crm-muted">—</span>
                         )}

@@ -16,6 +16,8 @@
   --color-crm-success: #0d9488;
   --color-crm-warning: #d97706;
   --color-crm-danger: #dc2626;
+  --color-crm-brand: #237078;
+  --color-crm-sidebar: #f0f2f5;
 }
 
 html {
@@ -26,6 +28,8 @@ html {
 html.theme-saas-notr {
   --color-crm-mint-hero: #eef1f5;
   --color-crm-accent: #b8d4e8;
+  --color-crm-brand: #2c6f7c;
+  --color-crm-sidebar: #eceff3;
 }
 
 html.theme-saas-koyu {
@@ -42,6 +46,8 @@ html.theme-saas-koyu {
   --color-crm-success: #2dd4bf;
   --color-crm-warning: #fbbf24;
   --color-crm-danger: #f87171;
+  --color-crm-brand: #5a9b91;
+  --color-crm-sidebar: #151d28;
 }
 
 body {

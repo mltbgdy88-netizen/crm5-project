@@ -1,5 +1,8 @@
 import type { Gorev, GorevDurum } from '../types'
 
+/** Görevler sayfası `location.state` — atanan filtresi ön dolumu */
+export const GOREV_FILTRE_ATANAN_STATE_KEY = 'gorevFiltreAtanan' as const
+
 const ONCELIK_SIRA: Record<Gorev['oncelik'], number> = {
   acil: 0,
   yuksek: 1,
@@ -55,6 +58,18 @@ export function gorevTamamlanmaOrani(gorevler: Gorev[]): number {
   const b =
     gorevler.filter((g) => g.durum === 'tamamlandi').length / gorevler.length
   return Math.round(b * 100) / 100
+}
+
+/** `atananKisi` ile org’daki aktif kullanıcı adı (Türkçe büyük/küçük duyarsız) */
+export function gorevAtananAktifKullaniciylaEslesir(
+  g: Gorev,
+  aktifKullaniciAdi: string | null | undefined,
+): boolean {
+  const a = aktifKullaniciAdi?.trim()
+  if (!a) return false
+  const t = g.atananKisi.trim()
+  if (!t) return false
+  return t.toLocaleLowerCase('tr') === a.toLocaleLowerCase('tr')
 }
 
 export function kullaniciBekleyenSayisi(

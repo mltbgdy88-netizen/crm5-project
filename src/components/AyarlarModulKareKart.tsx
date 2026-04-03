@@ -1,20 +1,31 @@
 import { Link } from 'react-router-dom'
 import type { AyarlarModulProfil } from '../lib/ayarlarModulProfil'
-import { crmGhostBtn } from '../ui/crmUi'
+import { AYAR_HUB_KILIT_ACIKLAMA } from '../lib/yetkiMesajlari'
+import { crmSecondaryBtn } from '../ui/crmUi'
 
 /** Widget Center tarzı kare kart — üst renk bandı, başlık, kısa metin; modül yalnızca alttaki eylemle açılır */
 export function AyarlarModulKareKart({
   to,
   path,
   p,
+  kilitli,
 }: {
   to: string
   path: string
   p: AyarlarModulProfil
+  /** true: gri, tıklanamaz; tooltip ile açıklama */
+  kilitli?: boolean
 }) {
   const gid = `kart-${path.replace(/[^a-zA-Z0-9_-]/g, '')}`
   return (
-    <div className="flex aspect-square max-w-full min-h-0 flex-col overflow-hidden rounded-xl border border-crm-border bg-crm-surface shadow-crm-sm transition hover:border-crm-brand/35 hover:shadow-crm-md">
+    <div
+      className={`flex aspect-square max-w-full min-h-0 flex-col overflow-hidden rounded-xl border border-crm-border bg-crm-surface shadow-crm-sm transition ${
+        kilitli
+          ? 'opacity-60 grayscale-[0.35]'
+          : 'hover:border-crm-brand/35 hover:shadow-crm-md'
+      }`}
+      title={kilitli ? AYAR_HUB_KILIT_ACIKLAMA : undefined}
+    >
       <div
         className="relative flex min-h-[42%] flex-1 items-center justify-center"
         style={{
@@ -27,6 +38,14 @@ export function AyarlarModulKareKart({
         >
           {p.emoji}
         </span>
+        {kilitli ? (
+          <span
+            className="absolute right-2 top-2 rounded-md bg-black/35 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white"
+            aria-hidden
+          >
+            Kilitli
+          </span>
+        ) : null}
         <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-25" aria-hidden>
           <defs>
             <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
@@ -37,7 +56,7 @@ export function AyarlarModulKareKart({
           <rect width="100%" height="100%" fill={`url(#${gid})`} />
         </svg>
       </div>
-      <div className="flex min-h-0 flex-col gap-1 border-t border-crm-border/80 p-3">
+      <div className="flex min-h-0 flex-col gap-1 border-t border-crm-border/80 bg-[color-mix(in_oklab,var(--color-crm-mint-hero)_55%,var(--color-crm-surface))] p-3">
         <h3 className="line-clamp-2 text-sm font-bold leading-snug text-crm-text sm:text-base">
           {p.baslik}
         </h3>
@@ -45,14 +64,23 @@ export function AyarlarModulKareKart({
           {p.aciklama}
         </p>
       </div>
-      <div className="mt-auto border-t border-crm-border/80 bg-crm-sidebar/30 p-3">
-        <Link
-          to={to}
-          draggable={false}
-          className={`${crmGhostBtn} flex w-full justify-center text-xs font-semibold hover:bg-crm-brand-soft hover:text-crm-brand`}
-        >
-          Modülü aç
-        </Link>
+      <div className="mt-auto border-t border-crm-border/80 bg-[color-mix(in_oklab,var(--color-crm-accent)_14%,var(--color-crm-canvas))] p-3">
+        {kilitli ? (
+          <span
+            className={`${crmSecondaryBtn} flex w-full cursor-not-allowed justify-center py-2.5 text-xs opacity-70`}
+            aria-disabled
+          >
+            Erişim yok
+          </span>
+        ) : (
+          <Link
+            to={to}
+            draggable={false}
+            className={`${crmSecondaryBtn} flex w-full justify-center text-xs py-2.5`}
+          >
+            Modülü aç
+          </Link>
+        )}
       </div>
     </div>
   )

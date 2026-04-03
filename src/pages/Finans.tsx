@@ -1,11 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCrm } from '../context/CrmContext'
+import {
+  kullaniciIslemErisir,
+  orgYonetimOku,
+  ORG_YONETIM_GUNCELLENDI,
+} from '../lib/orgYonetimiDepolama'
 import {
   musteriAcikBakiyeTahsisBilgi,
   musteriTahsisToplami,
   satisTahsisOzeti,
 } from '../application/finance/allocationBakiyeBilgi'
+import { YETKI_YOK_FORM_MESAJ } from '../lib/yetkiMesajlari'
 import {
   cariLimitAsildiMi,
   musteriAcikBakiye,
@@ -58,6 +64,21 @@ export function Finans() {
   const [kanal, setKanal] = useState<TahsilatKanali>('havale')
   const [aciklama, setAciklama] = useState('')
   const [temsilciAdi, setTemsilciAdi] = useState('')
+
+  const [orgV, setOrgV] = useState(0)
+  useEffect(() => {
+    const fn = () => setOrgV((x) => x + 1)
+    window.addEventListener(ORG_YONETIM_GUNCELLENDI, fn)
+    window.addEventListener('storage', fn)
+    return () => {
+      window.removeEventListener(ORG_YONETIM_GUNCELLENDI, fn)
+      window.removeEventListener('storage', fn)
+    }
+  }, [])
+  const org = useMemo(() => orgYonetimOku(), [orgV])
+  const canTahsilatKayit = kullaniciIslemErisir(org, 'tahsilat_kayit')
+  const canTahsilatOnay = kullaniciIslemErisir(org, 'tahsilat_onay')
+  const canFinansAyar = kullaniciIslemErisir(org, 'finans_ayar')
 
   const onayliBugun = useMemo(
     () => onayliTahsilatBugun(tahsilatlar),
@@ -189,6 +210,7 @@ export function Finans() {
 
   function gonder(e: React.FormEvent) {
     e.preventDefault()
+    if (!canTahsilatKayit) return
     if (!musteriId) return
     const tutar = Number(tutarStr.replace(',', '.'))
     const t = tahsilatEkle({
@@ -439,11 +461,20 @@ export function Finans() {
           <h2 className="text-sm font-semibold text-crm-text">
             Yeni tahsilat fişi
           </h2>
-          <p className="mt-1 text-xs text-crm-muted">
+          {!canTahsilatKayit ? (
+            <p className="mt-2 rounded-lg border border-crm-border bg-crm-canvas px-3 py-2 text-sm text-crm-muted">
+              {YETKI_YOK_FORM_MESAJ}
+            </p>
+          ) : null}
+          <p className={`text-xs text-crm-muted ${!canTahsilatKayit ? 'mt-2' : 'mt-1'}`}>
             Eşik üzeri tutarlar finans onayına düşer (
             {tutarFormatla(finansAyar.tahsilatOnayEsigi)}).
           </p>
           <form onSubmit={gonder} className="mt-4 space-y-3">
+            <fieldset
+              disabled={!canTahsilatKayit}
+              className="min-w-0 space-y-3 border-0 p-0 disabled:opacity-70"
+            >
             <div>
               <label className={crmLabel}>Müşteri</label>
               <select
@@ -637,18 +668,30 @@ export function Finans() {
             <button type="submit" className={crmPrimaryBtn}>
               Tahsilat kaydet
             </button>
+            </fieldset>
           </form>
         </div>
         <div>
           <h2 className="text-sm font-semibold text-crm-text">
             Finans ayarları
           </h2>
+          {!canFinansAyar ? (
+            <p className="mt-3 rounded-lg border border-crm-border bg-crm-canvas px-3 py-2 text-sm text-crm-muted">
+              Onay eşiği ve genel finans parametrelerini değiştirmek için rolünüzde
+              finans ayarları izni gerekir. Ayarlar merkezindeki ilgili sayfa da aynı
+              izinle korunur.
+            </p>
+          ) : null}
           <form
             className="mt-4 space-y-3"
             onSubmit={(e) => {
               e.preventDefault()
             }}
           >
+            <fieldset
+              disabled={!canFinansAyar}
+              className="min-w-0 space-y-3 border-0 p-0 disabled:opacity-70"
+            >
             <div>
               <label className={crmLabel}>
                 Finansal onay eşiği (₺ üzeri taslak)
@@ -706,6 +749,7 @@ export function Finans() {
             >
               Ayarları kaydet
             </button>
+            </fieldset>
           </form>
         </div>
       </div>
@@ -800,24 +844,29 @@ export function Finans() {
                             Makbuz
                           </button>
                         )}
-                        {t.onayDurumu === 'finans_onayi_bekliyor' && (
-                          <>
-                            <button
-                              type="button"
-                              className="rounded bg-[#237078] px-2 py-1 text-xs font-medium text-white hover:opacity-90"
-                              onClick={() => finansTahsilatOnayla(t.id)}
-                            >
-                              Onayla
-                            </button>
-                            <button
-                              type="button"
-                              className="rounded border border-red-200 bg-white px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-                              onClick={() => finansTahsilatReddet(t.id)}
-                            >
-                              Red
-                            </button>
-                          </>
-                        )}
+                        {t.onayDurumu === 'finans_onayi_bekliyor' &&
+                          (canTahsilatOnay ? (
+                            <>
+                              <button
+                                type="button"
+                                className="rounded bg-[#237078] px-2 py-1 text-xs font-medium text-white hover:opacity-90"
+                                onClick={() => finansTahsilatOnayla(t.id)}
+                              >
+                                Onayla
+                              </button>
+                              <button
+                                type="button"
+                                className="rounded border border-red-200 bg-white px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                                onClick={() => finansTahsilatReddet(t.id)}
+                              >
+                                Red
+                              </button>
+                            </>
+                          ) : (
+                            <span className="text-xs text-crm-muted">
+                              Onay/red için yetki yok
+                            </span>
+                          ))}
                       </div>
                     </td>
                   </tr>

@@ -4,6 +4,7 @@ import { AyarlarMerkeziHub } from './components/AyarlarMerkeziHub'
 import { CrmProvider } from './context/CrmContext'
 import { Layout } from './components/Layout'
 import { AnaSayfa } from './pages/AnaSayfa'
+import { TasarimOrnekPano } from './pages/TasarimOrnekPano'
 import { Contacts } from './pages/Contacts'
 import { Companies } from './pages/Companies'
 import { Deals } from './pages/Deals'
@@ -48,6 +49,8 @@ import { OperasyonAyarlariSayfasi } from './pages/OperasyonAyarlariSayfasi'
 import { KurulumSihirbaziSayfasi } from './pages/KurulumSihirbaziSayfasi'
 import { ModulKesfetPage } from './pages/ModulKesfetPage'
 import { ModulYakindaPage } from './pages/ModulYakindaPage'
+import { RequireIslem } from './components/RequireIslem'
+import { RequireModul } from './components/RequireModul'
 
 export default function App() {
   return (
@@ -56,23 +59,150 @@ export default function App() {
         <Routes>
           <Route path="/odemeler/:id" element={<OdemeYonlendirme />} />
           <Route path="/" element={<Layout />}>
-            <Route index element={<AnaSayfa />} />
-            <Route path="musteriler" element={<Musteriler />} />
-            <Route path="musteriler/:id" element={<MusteriDetay />} />
-            <Route path="contacts" element={<Contacts />} />
-            <Route path="companies" element={<Companies />} />
-            <Route path="deals" element={<Deals />} />
-            <Route path="urunler" element={<Urunler />} />
-            <Route path="teklifler" element={<Teklifler />} />
-            <Route path="teklifler/:id" element={<TeklifDuzenle />} />
-            <Route path="hizli-satis" element={<HizliSatis />} />
-            <Route path="satis-arsivi" element={<SatisArsivi />} />
-            <Route path="satis-hedefleri" element={<SatisHedefleri />} />
-            <Route path="whatsapp-siparisler/:id" element={<WhatsappSiparisDetay />} />
-            <Route path="whatsapp-siparisler" element={<WhatsappSiparisler />} />
-            <Route path="gorevler" element={<Gorevler />} />
-            <Route path="yapay-zeka" element={<YapayZekaPanel />} />
-            <Route path="sesli-asistan" element={<SesliAsistan />} />
+            <Route
+              index
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <AnaSayfa />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="tasarim-ornek"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <TasarimOrnekPano />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="musteriler"
+              element={
+                <RequireModul modul="musteri">
+                  <Musteriler />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="musteriler/:id"
+              element={
+                <RequireModul modul="musteri">
+                  <MusteriDetay />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="contacts"
+              element={
+                <RequireModul modul="musteri">
+                  <Contacts />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="companies"
+              element={
+                <RequireModul modul="musteri">
+                  <Companies />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="deals"
+              element={
+                <RequireModul modul="teklif">
+                  <Deals />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="urunler"
+              element={
+                <RequireModul modul="depo">
+                  <Urunler />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="teklifler"
+              element={
+                <RequireModul modul="teklif">
+                  <Teklifler />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="teklifler/:id"
+              element={
+                <RequireModul modul="teklif">
+                  <TeklifDuzenle />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="hizli-satis"
+              element={
+                <RequireModul modul="teklif">
+                  <HizliSatis />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="satis-arsivi"
+              element={
+                <RequireModul modul="satis">
+                  <SatisArsivi />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="satis-hedefleri"
+              element={
+                <RequireModul modul="satis">
+                  <SatisHedefleri />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="whatsapp-siparisler/:id"
+              element={
+                <RequireModul modul="whatsapp">
+                  <WhatsappSiparisDetay />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="whatsapp-siparisler"
+              element={
+                <RequireModul modul="whatsapp">
+                  <WhatsappSiparisler />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="gorevler"
+              element={
+                <RequireModul modul="gorev">
+                  <Gorevler />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="yapay-zeka"
+              element={
+                <RequireModul modul="yapay_zeka">
+                  <YapayZekaPanel />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="sesli-asistan"
+              element={
+                <RequireModul modul="yapay_zeka">
+                  <SesliAsistan />
+                </RequireModul>
+              }
+            />
             <Route
               path="entegrasyon"
               element={<Navigate to="/ayarlar/entegrasyon" replace />}
@@ -83,46 +213,190 @@ export default function App() {
             />
             <Route path="kvkk" element={<Navigate to="/ayarlar/kvkk" replace />} />
             <Route path="belge" element={<Navigate to="/ayarlar/belge" replace />} />
-            <Route path="onboarding" element={<OnboardingMerkezi />} />
-            <Route path="kurulum" element={<KurulumSihirbaziSayfasi />} />
-            <Route path="pazarlama" element={<PazarlamaBaglilikMerkezi />} />
-            <Route path="saha" element={<SahaPazarlamaciMerkezi />} />
-            <Route path="bayi" element={<BayiYonetimMerkezi />} />
-            <Route path="sektor" element={<SektorDikeyMerkezi />} />
-            <Route path="perakende" element={<PerakendeMagazaMerkezi />} />
-            <Route path="eticaret" element={<EticaretMerkezi />} />
+            <Route
+              path="onboarding"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <OnboardingMerkezi />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="kurulum"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <KurulumSihirbaziSayfasi />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="pazarlama"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <PazarlamaBaglilikMerkezi />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="saha"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <SahaPazarlamaciMerkezi />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="bayi"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <BayiYonetimMerkezi />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="sektor"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <SektorDikeyMerkezi />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="perakende"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <PerakendeMagazaMerkezi />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="eticaret"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <EticaretMerkezi />
+                </RequireModul>
+              }
+            />
             <Route path="saas" element={<Navigate to="/ayarlar/saas-kurulum" replace />} />
             <Route path="ayarlar" element={<AyarlarLayout />}>
-              <Route index element={<AyarlarMerkeziHub />} />
-              <Route path="kurumsal" element={<KurumsalYonetim />} />
-              <Route path="genel-ayarlar" element={<GenelAyarlarMerkezi />} />
-              <Route path="firma-bilgileri" element={<FirmaBilgileriSayfasi />} />
+              <Route
+                index
+                element={
+                  <RequireModul
+                    modulAny={['kurumsal', 'entegrasyon', 'whatsapp', 'finans']}
+                  >
+                    <AyarlarMerkeziHub />
+                  </RequireModul>
+                }
+              />
+              <Route
+                path="kurumsal"
+                element={
+                  <RequireModul modul="kurumsal">
+                    <KurumsalYonetim />
+                  </RequireModul>
+                }
+              />
+              <Route
+                path="genel-ayarlar"
+                element={
+                  <RequireModul modulAny={['kurumsal', 'finans', 'gorev']}>
+                    <GenelAyarlarMerkezi />
+                  </RequireModul>
+                }
+              />
+              <Route
+                path="firma-bilgileri"
+                element={
+                  <RequireModul modul="kurumsal">
+                    <FirmaBilgileriSayfasi />
+                  </RequireModul>
+                }
+              />
               <Route
                 path="kullanici-yetki"
                 element={
-                  <KurumsalYonetim
-                    baslangicSekme="kullanici"
-                    gorunurSekmeler={['kullanici', 'roller', 'oturum']}
-                  />
+                  <RequireModul modul="kurumsal">
+                    <KurumsalYonetim
+                      baslangicSekme="kullanici"
+                      gorunurSekmeler={['kullanici', 'roller', 'oturum']}
+                    />
+                  </RequireModul>
                 }
               />
-              <Route path="satis-ayarlari" element={<SatisAyarlariSayfasi />} />
-              <Route path="finans-ayarlari" element={<FinansAyarlariSayfasi />} />
+              <Route
+                path="satis-ayarlari"
+                element={
+                  <RequireModul modul="satis">
+                    <SatisAyarlariSayfasi />
+                  </RequireModul>
+                }
+              />
+              <Route
+                path="finans-ayarlari"
+                element={
+                  <RequireModul modul="finans">
+                    <RequireIslem islem="finans_ayar">
+                      <FinansAyarlariSayfasi />
+                    </RequireIslem>
+                  </RequireModul>
+                }
+              />
               <Route
                 path="operasyon-ayarlari"
-                element={<OperasyonAyarlariSayfasi />}
+                element={
+                  <RequireModul modul="depo">
+                    <OperasyonAyarlariSayfasi />
+                  </RequireModul>
+                }
               />
               <Route
                 path="bildirim-whatsapp"
-                element={<WhatsAppMerkezi />}
+                element={
+                  <RequireModul modul="whatsapp">
+                    <WhatsAppMerkezi />
+                  </RequireModul>
+                }
               />
-              <Route path="entegrasyon" element={<EntegrasyonMerkezi />} />
-              <Route path="kvkk" element={<KvkkGuvenMerkezi />} />
-              <Route path="belge" element={<BelgeCiktiMerkezi />} />
-              <Route path="saas-kurulum" element={<SaasMerkezi />} />
+              <Route
+                path="entegrasyon"
+                element={
+                  <RequireModul modul="entegrasyon">
+                    <EntegrasyonMerkezi />
+                  </RequireModul>
+                }
+              />
+              <Route
+                path="kvkk"
+                element={
+                  <RequireModul modul="kurumsal">
+                    <KvkkGuvenMerkezi />
+                  </RequireModul>
+                }
+              />
+              <Route
+                path="belge"
+                element={
+                  <RequireModul modul="kurumsal">
+                    <BelgeCiktiMerkezi />
+                  </RequireModul>
+                }
+              />
+              <Route
+                path="saas-kurulum"
+                element={
+                  <RequireModul modul="kurumsal">
+                    <SaasMerkezi />
+                  </RequireModul>
+                }
+              />
               <Route
                 path="kurulum-sihirbazi"
-                element={<KurulumSihirbaziSayfasi />}
+                element={
+                  <RequireModul modul="ana_sayfa">
+                    <KurulumSihirbaziSayfasi />
+                  </RequireModul>
+                }
               />
               <Route
                 path="yardim-onboarding"
@@ -133,15 +407,78 @@ export default function App() {
               path="whatsapp"
               element={<Navigate to="/ayarlar/bildirim-whatsapp" replace />}
             />
-            <Route path="finans" element={<Finans />} />
-            <Route path="finans/ekstre/:musteriId" element={<MusteriEkstre />} />
-            <Route path="depo" element={<DepoPanel />} />
-            <Route path="depo/:id" element={<DepoIsEmriDetay />} />
-            <Route path="depo-arsivi" element={<DepoArsivi />} />
-            <Route path="project-meter" element={<ProjectMeterPage />} />
-            <Route path="kesfet" element={<ModulKesfetPage />} />
-            <Route path="kesfet/kategori/:slug" element={<ModulKesfetPage />} />
-            <Route path="kesfet/yakinda/:modulId" element={<ModulYakindaPage />} />
+            <Route
+              path="finans"
+              element={
+                <RequireModul modul="finans">
+                  <Finans />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="finans/ekstre/:musteriId"
+              element={
+                <RequireModul modul="finans">
+                  <MusteriEkstre />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="depo"
+              element={
+                <RequireModul modul="depo">
+                  <DepoPanel />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="depo/:id"
+              element={
+                <RequireModul modul="depo">
+                  <DepoIsEmriDetay />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="depo-arsivi"
+              element={
+                <RequireModul modul="depo">
+                  <DepoArsivi />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="project-meter"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <ProjectMeterPage />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="kesfet"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <ModulKesfetPage />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="kesfet/kategori/:slug"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <ModulKesfetPage />
+                </RequireModul>
+              }
+            />
+            <Route
+              path="kesfet/yakinda/:modulId"
+              element={
+                <RequireModul modul="ana_sayfa">
+                  <ModulYakindaPage />
+                </RequireModul>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

@@ -236,6 +236,22 @@ export function kullaniciModulErisir(
   return !!org.rolModul[u.rol]?.[kod]
 }
 
+/**
+ * Aktif kullanıcının rolüne göre işlem izni (`rolIslem` + yoksa `varsayilanRolIslem`).
+ * Modül görünürlüğünden bağımsızdır; kritik ekranlar için `RequireIslem` ile birlikte kullanın.
+ */
+export function kullaniciIslemErisir(
+  org: OrgYonetimDurumu,
+  kod: IslemIzinKodu,
+): boolean {
+  const u = aktifOrgKullanicisi(org)
+  if (!u) return false
+  const taban = varsayilanRolIslem()
+  const acik = org.rolIslem[u.rol]?.[kod]
+  if (acik !== undefined) return !!acik
+  return !!taban[u.rol]?.[kod]
+}
+
 export function aktiviteEkle(
   d: OrgYonetimDurumu,
   kullaniciId: string,

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Modal } from '../components/Modal'
 import { useCrm } from '../context/CrmContext'
 import { yeniMusteriCekirdek } from '../lib/musteriDefaults'
@@ -23,12 +23,21 @@ import {
 
 export function Musteriler() {
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const baslangicAra = (state as { baslangicAra?: string } | null)?.baslangicAra
   const { customers, deleteCustomer, addCustomer } = useCrm()
   const [modalOpen, setModalOpen] = useState(false)
   const [yeniUnvan, setYeniUnvan] = useState('')
   const [q, setQ] = useState('')
   const [tipFiltre, setTipFiltre] = useState<string>('')
   const [sicakFiltre, setSicakFiltre] = useState<string>('')
+
+  useEffect(() => {
+    const s = baslangicAra?.trim()
+    if (!s) return
+    setQ(s)
+    navigate('/musteriler', { replace: true, state: {} })
+  }, [baslangicAra, navigate])
 
   const filtreli = useMemo(() => {
     return customers.filter((m) => {
