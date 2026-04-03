@@ -16,10 +16,19 @@ import {
   ADRES_TIP_LABEL,
   DEPO_DURUM_LABEL,
   SEVK_ONCELIK_LABEL,
+  type DeliveryNoteStatus,
   type DepoIsEmri,
   type DepoSiparisDurum,
   type SevkOnceligi,
 } from '../types'
+
+const TESLIM_KAYDI_DURUM_ETIKET: Record<DeliveryNoteStatus, string> = {
+  taslak: 'Taslak',
+  hazir: 'Hazır',
+  yolda: 'Yolda',
+  teslim_edildi: 'Teslim edildi',
+  iptal: 'İptal',
+}
 
 function isoFromDatetimeLocal(s: string): string {
   if (!s) return ''
@@ -76,6 +85,10 @@ export function DepoIsEmriDetay() {
   }
 
   const f = form
+
+  const teslimFisNoVar = !!(f.teslimFisNo ?? '').trim()
+  const teslimDurumuTamam = f.durum === 'teslim_edildi'
+  const teslimFisiYazdirilabilir = teslimFisNoVar || teslimDurumuTamam
 
   function kaydet(e: React.FormEvent) {
     e.preventDefault()
@@ -287,12 +300,27 @@ export function DepoIsEmriDetay() {
           </button>
           <button
             type="button"
-            className={crmGhostBtn}
-            onClick={() => teslimBelgeYazdir(f, satis, musteri, urunById)}
+            className={`${crmGhostBtn} disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white`}
+            disabled={!teslimFisiYazdirilabilir}
+            title={
+              teslimFisiYazdirilabilir
+                ? undefined
+                : 'Önce teslim işlemini tamamlayın veya teslim fişi numarası oluşsun.'
+            }
+            onClick={() => {
+              if (!teslimFisiYazdirilabilir) return
+              teslimBelgeYazdir(f, satis, musteri, urunById)
+            }}
           >
             Teslim fişi yazdır
           </button>
         </div>
+        {!teslimFisiYazdirilabilir ? (
+          <p className="text-xs text-crm-muted">
+            Önce teslim işlemini tamamlayın; teslim fişi numarası oluşunca da
+            yazdırılabilir.
+          </p>
+        ) : null}
       </form>
 
       {f.durum === 'teslim_edildi' && f.teslimFisNo && (
@@ -304,10 +332,10 @@ export function DepoIsEmriDetay() {
         </p>
       )}
       <p className="text-sm text-crm-muted">
-        DeliveryNote (gölge):{' '}
+        <span className="font-medium text-crm-text">Teslim kaydı:</span>{' '}
         {deliveryNote
-          ? `${deliveryNote.deliveryNo} · ${deliveryNote.status} · ${tarihFormatla(deliveryNote.createdAt)}${deliveryNote.deliveredAt ? ` · teslim ${tarihFormatla(deliveryNote.deliveredAt)}` : ''} · ${deliveryNote.lines.length} satır`
-          : 'kayıt yok'}
+          ? `${deliveryNote.deliveryNo} · ${TESLIM_KAYDI_DURUM_ETIKET[deliveryNote.status]} · Oluşturma: ${tarihFormatla(deliveryNote.createdAt)}${deliveryNote.deliveredAt ? ` · Teslim: ${tarihFormatla(deliveryNote.deliveredAt)}` : ''} · ${deliveryNote.lines.length} ürün satırı`
+          : 'Henüz yok — teslim tamamlanınca burada görünür.'}
       </p>
     </div>
   )

@@ -24,6 +24,7 @@ import {
   updateUrunData,
   urunStokIslemData,
 } from '../application/catalog/catalogActions'
+import { tahsilatMakbuzKuyrugaEkleIfEligible } from '../application/communications/tahsilatMakbuzWhatsappKuyruga'
 import {
   addWhatsappSablonData,
   deleteWhatsappSablonData,
@@ -47,11 +48,7 @@ import {
   tahsilatMahsusUygula,
 } from '../lib/finansHesap'
 import { makbuzYazdirPenceresi } from '../lib/makbuzYazdir'
-import {
-  sonrakiDepoFisNo,
-  sonrakiTeslimFisNo,
-  varsayilanDepoAyar,
-} from '../lib/depoBelge'
+import { sonrakiTeslimFisNo, varsayilanDepoAyar } from '../lib/depoBelge'
 import { teslimBelgeYazdir } from '../lib/depoFisYazdir'
 import { createLocalCrmRepository } from '../infrastructure/storage/localCrmRepository'
 import { varsayilanWhatsappOtomasyon } from '../lib/whatsappDefaults'
@@ -62,13 +59,12 @@ import {
   uygulaVadeGecikmeGorevleri,
 } from '../lib/gorevOtomatik'
 import { sonrakiTahsilatNo } from '../lib/tahsilatBelge'
-import {
-  salesOrderFromSatis,
-  syncSalesOrderShadowFromSatis,
-} from '../application/siparis/salesOrderShadow'
+import { depoIsEmriUret } from '../application/satis/depoIsEmriOlustur'
+import { satisKuyrukPaketiOlustur } from '../application/satis/satisKuyrukPaketi'
+import { syncSalesOrderShadowFromSatis } from '../application/siparis/salesOrderShadow'
 import { buildDeliveryNoteOnTeslimFisi } from '../application/siparis/deliveryNoteShadow'
 import { syncStockReservationsForSalesOrder } from '../application/siparis/stockReservationSync'
-import { kdvBol, teklifAraToplamKdvHaric } from '../lib/teklifHesap'
+import { teklifAraToplamKdvHaric } from '../lib/teklifHesap'
 import type {
   BelgeNumaraAyar,
   Company,
@@ -94,11 +90,13 @@ import type {
   TahsilatFisi,
   TahsilatKanali,
   Teklif,
+  TeklifKalem,
   TeklifSablon,
   TipBazliFiyat,
   WhatsappKuyrukKaydi,
   WhatsappOtomasyonAyar,
   WhatsappSablon,
+  WhatsappSiparisTalebi,
   Gorev,
   GorevAyar,
   GorevNot,
@@ -162,46 +160,6 @@ function bildirDepoYeni(fisNo: string): void {
   } catch {
     /* tarayıcı kısıtı */
   }
-}
-
-function depoIsEmriUret(
-  d: CrmData,
-  satis: Satis,
-  now: string,
-): { emir: DepoIsEmri; depoAyar: DepoAyar } {
-  const aktif = d.depoIslemleri.filter(
-    (x) => x.durum !== 'teslim_edildi' && x.durum !== 'iptal',
-  )
-  const maxSira = aktif.reduce(
-    (m, x) => Math.max(m, x.hazirlamaSirasi),
-    0,
-  )
-  const { fisNo, ayar } = sonrakiDepoFisNo(d.depoAyar ?? varsayilanDepoAyar())
-  const plan = new Date()
-  plan.setDate(plan.getDate() + 3)
-  const emir: DepoIsEmri = {
-    id: newId(),
-    satisId: satis.id,
-    musteriId: satis.musteriId,
-    createdAt: now,
-    updatedAt: now,
-    depoFisNo: fisNo,
-    teslimFisNo: '',
-    durum: 'bekliyor',
-    hazirlamaSirasi: maxSira + 1,
-    sevkOnceligi: 'normal',
-    planlananTeslimat: plan.toISOString(),
-    teslimPersoneli: '',
-    sevkiyatNotlari: '',
-    depoIcNot: '',
-    yeniBildirim: true,
-    eksikHazirlama: false,
-    teslimKanitiNot: '',
-    teslimFotografDataUrl: '',
-    teslimImzaDataUrl: '',
-    teslimGerceklesmeTarihi: '',
-  }
-  return { emir, depoAyar: ayar }
 }
 
 function musteriFinansOzetGuncelle(
@@ -315,6 +273,10 @@ type CrmContextValue = {
     not: string,
   ) => void
   tekliftenSatis: (teklifId: string) => Satis | null
+  hizliSatisTamamla: (input: {
+    musteriId: string
+    kalemler: TeklifKalem[]
+  }) => { satis: Satis; depoIsEmriId: string } | null
   updateSatis: (id: string, patch: Partial<Satis>) => void
   tahsilatEkle: (input: {
     musteriId: string
@@ -340,6 +302,7 @@ type CrmContextValue = {
   whatsappSablonlar: WhatsappSablon[]
   whatsappOtomasyon: WhatsappOtomasyonAyar
   whatsappKuyruk: WhatsappKuyrukKaydi[]
+  whatsappSiparisTalepleri: WhatsappSiparisTalebi[]
   whatsappOtomasyonGuncelle: (p: Partial<WhatsappOtomasyonAyar>) => void
   addWhatsappSablon: (p: Omit<WhatsappSablon, 'id'>) => WhatsappSablon
   updateWhatsappSablon: (id: string, p: Partial<WhatsappSablon>) => void
@@ -355,6 +318,30 @@ type CrmContextValue = {
     id: string,
     durum: WhatsappKuyrukKaydi['durum'],
   ) => void
+  updateWhatsappSiparisTalebi: (
+    id: string,
+    patch: {
+      musteriId?: string | null
+      hamMetin?: string
+      kalemler?: TeklifKalem[]
+      not?: string
+    },
+  ) => void
+  whatsappSiparisOnayla: (input: {
+    talepId: string
+    musteriId: string
+    kalemler: TeklifKalem[]
+    hamMetin: string
+    icNot: string
+  }) => Satis | null
+  whatsappSiparisReddet: (input: {
+    talepId: string
+    redNotu?: string
+  }) => boolean
+  whatsappSiparisOdemeIste: (input: {
+    talepId: string
+    odemeNotu?: string
+  }) => boolean
   gorevler: Gorev[]
   gorevAyar: GorevAyar
   addGorev: (p: Omit<Gorev, 'id' | 'createdAt' | 'updatedAt'>) => Gorev
@@ -796,6 +783,212 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const updateWhatsappSiparisTalebi = useCallback(
+    (
+      id: string,
+      patch: {
+        musteriId?: string | null
+        hamMetin?: string
+        kalemler?: TeklifKalem[]
+        not?: string
+      },
+    ) => {
+      setData((d) => ({
+        ...d,
+        whatsappSiparisTalepleri: d.whatsappSiparisTalepleri.map((t) => {
+          if (t.id !== id) return t
+          return {
+            ...t,
+            ...(patch.musteriId !== undefined
+              ? { musteriId: patch.musteriId }
+              : {}),
+            ...(patch.hamMetin !== undefined ? { hamMetin: patch.hamMetin } : {}),
+            ...(patch.kalemler !== undefined ? { kalemler: patch.kalemler } : {}),
+            ...(patch.not !== undefined ? { not: patch.not } : {}),
+          }
+        }),
+      }))
+    },
+    [],
+  )
+
+  const whatsappSiparisOnayla = useCallback(
+    (input: {
+      talepId: string
+      musteriId: string
+      kalemler: TeklifKalem[]
+      hamMetin: string
+      icNot: string
+    }): Satis | null => {
+      const mid = input.musteriId.trim()
+      if (!mid) return null
+      if (input.kalemler.length === 0) return null
+      for (const k of input.kalemler) {
+        if (!k.urunId) return null
+        if (!Number.isFinite(k.miktar) || k.miktar <= 0) return null
+        if (!Number.isFinite(k.birimFiyat) || k.birimFiyat < 0) return null
+      }
+
+      let sonuc: Satis | null = null
+      setData((d) => {
+        const t = d.whatsappSiparisTalepleri.find((x) => x.id === input.talepId)
+        if (!t || t.durum !== 'bekliyor') return d
+        if (!d.customers.some((c) => c.id === mid)) return d
+
+        const kalemler = structuredClone(input.kalemler)
+        const hamMetin = input.hamMetin
+        const icNot = input.icNot
+        const notParcalari: string[] = []
+        if (hamMetin.trim()) notParcalari.push(hamMetin.trim())
+        if (icNot.trim()) notParcalari.push(`[İç not] ${icNot.trim()}`)
+        notParcalari.push('Kaynak: WhatsApp sipariş talebi.')
+        const notlar = notParcalari.join('\n\n')
+
+        const paket = satisKuyrukPaketiOlustur(
+          d,
+          {
+            musteriId: mid,
+            teklifId: null,
+            kalemler,
+            genelIskontoYuzde: 0,
+            kdvOrani: 20,
+            saticiAdi: '',
+            notlar,
+            salesOrderSource: 'whatsapp',
+          },
+          newId,
+        )
+        if (!paket) return d
+
+        sonuc = paket.satis
+        const now = paket.satis.createdAt
+        const yeniSatislar = [...d.satislar, paket.satis]
+        const yeniSalesOrders = [...d.salesOrders, paket.salesOrderShadow]
+        const yeniStockReservations = [
+          ...d.stockReservations,
+          ...paket.yeniRezervler,
+        ]
+        const depoIslemleri = [...(d.depoIslemleri ?? []), paket.emir]
+        const customers = d.customers.map((m) => {
+          if (m.id !== mid) return m
+          const bakiye = musteriAcikBakiye(yeniSatislar, d.tahsilatlar, m.id)
+          return {
+            ...m,
+            updatedAt: now,
+            ozet: {
+              ...m.ozet,
+              sonSatisTarihi: now,
+              sonTeklifTarihi: m.ozet.sonTeklifTarihi,
+              acikBakiye: bakiye,
+            },
+            hareketler: [
+              {
+                id: newId(),
+                tarih: now,
+                tur: 'teslimat' as const,
+                baslik: `Depo: ${paket.emir.depoFisNo}`,
+                aciklama: `${paket.satis.satisNo} kuyruğa alındı.`,
+              },
+              {
+                id: newId(),
+                tarih: now,
+                tur: 'siparis' as const,
+                baslik: `Satış: ${paket.satis.satisNo}`,
+                aciklama: 'WhatsApp siparişi onaylandı.',
+              },
+              ...m.hareketler,
+            ],
+          }
+        })
+        queueMicrotask(() => bildirDepoYeni(paket.emir.depoFisNo))
+
+        const whatsappSiparisTalepleri = d.whatsappSiparisTalepleri.map((w) =>
+          w.id === input.talepId
+            ? {
+                ...w,
+                durum: 'onaylandi' as const,
+                musteriId: mid,
+                kalemler,
+                hamMetin,
+                not: icNot,
+              }
+            : w,
+        )
+
+        const dOut = {
+          ...d,
+          belgeAyar: paket.belgeAyar,
+          satislar: yeniSatislar,
+          salesOrders: yeniSalesOrders,
+          stockReservations: yeniStockReservations,
+          customers,
+          depoIslemleri,
+          depoAyar: paket.depoAyarNext,
+          whatsappSiparisTalepleri,
+        }
+        return {
+          ...dOut,
+          gorevler: vadeGorevleriyleBirlestir(dOut, []),
+        }
+      })
+      return sonuc
+    },
+    [],
+  )
+
+  const whatsappSiparisReddet = useCallback(
+    (input: { talepId: string; redNotu?: string }) => {
+      let ok = false
+      setData((d) => {
+        const t = d.whatsappSiparisTalepleri.find((x) => x.id === input.talepId)
+        if (!t || t.durum !== 'bekliyor') return d
+        ok = true
+        const ek = input.redNotu?.trim()
+        const redSatiri = ek ? `[Reddedilme] ${ek}` : '[Reddedilme]'
+        const notNext = t.not.trim()
+          ? `${t.not.trim()}\n\n${redSatiri}`
+          : redSatiri
+        return {
+          ...d,
+          whatsappSiparisTalepleri: d.whatsappSiparisTalepleri.map((w) =>
+            w.id === input.talepId
+              ? { ...w, durum: 'reddedildi' as const, not: notNext }
+              : w,
+          ),
+        }
+      })
+      return ok
+    },
+    [],
+  )
+
+  const whatsappSiparisOdemeIste = useCallback(
+    (input: { talepId: string; odemeNotu?: string }) => {
+      let ok = false
+      setData((d) => {
+        const t = d.whatsappSiparisTalepleri.find((x) => x.id === input.talepId)
+        if (!t || t.durum !== 'bekliyor' || t.odemeIstendiAt) return d
+        ok = true
+        const now = new Date().toISOString()
+        const ek = input.odemeNotu?.trim()
+        const satir = ek
+          ? `[Ödeme isteği] ${ek}`
+          : '[Ödeme isteği] Kayıt oluşturuldu; link/IBAN/WhatsApp gönderimi henüz yok.'
+        const notNext = t.not.trim() ? `${t.not.trim()}\n\n${satir}` : satir
+        return {
+          ...d,
+          whatsappSiparisTalepleri: d.whatsappSiparisTalepleri.map((w) =>
+            w.id === input.talepId
+              ? { ...w, odemeIstendiAt: now, not: notNext }
+              : w,
+          ),
+        }
+      })
+      return ok
+    },
+    [],
+  )
+
   const addGorev = useCallback((p: Omit<Gorev, 'id' | 'createdAt' | 'updatedAt'>) => {
     const now = new Date().toISOString()
     let gorev: Gorev | undefined
@@ -890,11 +1083,14 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       setData((d) => {
         const { belgeNo, ayar } = sonrakiBelgeNo(d.belgeAyar, 'teklif')
         const now = new Date().toISOString()
+        const musteri = d.customers.find((c) => c.id === musteriId)
+        const om = bosTeklifOmurgasi(belgeNo, musteriId)
         t = {
-          ...bosTeklifOmurgasi(belgeNo, musteriId),
+          ...om,
           id: newId(),
           createdAt: now,
           updatedAt: now,
+          sicakFirsat: musteri?.sicaklik === 'sicak',
         }
         return {
           ...d,
@@ -1072,37 +1268,23 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     setData((d) => {
       const teklif = d.teklifler.find((x) => x.id === teklifId)
       if (!teklif || teklif.durum === 'satisa_donustu') return d
-      const ara = teklifAraToplamKdvHaric(
-        teklif.kalemler,
-        teklif.genelIskontoYuzde,
+      const paket = satisKuyrukPaketiOlustur(
+        d,
+        {
+          musteriId: teklif.musteriId,
+          teklifId: teklif.id,
+          kalemler: teklif.kalemler,
+          genelIskontoYuzde: teklif.genelIskontoYuzde,
+          kdvOrani: teklif.kdvOrani,
+          saticiAdi: teklif.saticiAdi,
+          notlar: teklif.notlar,
+          salesOrderSource: 'manuel',
+        },
+        newId,
       )
-      const { kdvTutari, genelToplam } = kdvBol(ara, teklif.kdvOrani)
-      const { belgeNo, ayar } = sonrakiBelgeNo(d.belgeAyar, 'satis')
-      const now = new Date().toISOString()
-      const vade = new Date(now)
-      vade.setUTCDate(vade.getUTCDate() + 30)
-      const satis: Satis = {
-        id: newId(),
-        satisNo: belgeNo,
-        createdAt: now,
-        musteriId: teklif.musteriId,
-        teklifId: teklif.id,
-        saticiAdi: teklif.saticiAdi,
-        kalemler: structuredClone(teklif.kalemler),
-        genelIskontoYuzde: teklif.genelIskontoYuzde,
-        kdvOrani: teklif.kdvOrani,
-        araToplam: ara,
-        kdvTutari,
-        genelToplam,
-        notlar: teklif.notlar,
-        vadeTarihi: vade.toISOString(),
-        faturalandi: false,
-        odenenTutar: 0,
-        odemeDurumu: 'bekliyor',
-      }
-      sonuc = satis
-      const salesOrderId = newId()
-      const salesOrderShadow = salesOrderFromSatis(satis, 'manuel', salesOrderId)
+      if (!paket) return d
+      sonuc = paket.satis
+      const now = paket.satis.createdAt
       let ekTeklifTakip: Gorev[] = []
       const teklifler = d.teklifler.map((t) => {
         if (t.id !== teklifId) return t
@@ -1114,32 +1296,13 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         ekTeklifTakip = teklifDurumundanTakipGorevleri(d, t, yeni, now)
         return yeni
       })
-      const yeniSatislar = [...d.satislar, satis]
-      const yeniSalesOrders = [...d.salesOrders, salesOrderShadow]
-      const yeniRezervler: StockReservation[] = salesOrderShadow.kalemler.map(
-        (line) => ({
-          id: newId(),
-          salesOrderId: salesOrderShadow.id,
-          salesOrderLineId: line.id,
-          urunId: line.urunId,
-          miktar: line.miktar,
-          durum: 'aktif' as const,
-          createdAt: now,
-        }),
-      )
+      const yeniSatislar = [...d.satislar, paket.satis]
+      const yeniSalesOrders = [...d.salesOrders, paket.salesOrderShadow]
       const yeniStockReservations = [
         ...d.stockReservations,
-        ...yeniRezervler,
+        ...paket.yeniRezervler,
       ]
-      const dDepo: CrmData = {
-        ...d,
-        satislar: yeniSatislar,
-        salesOrders: yeniSalesOrders,
-        depoIslemleri: d.depoIslemleri ?? [],
-        depoAyar: d.depoAyar ?? varsayilanDepoAyar(),
-      }
-      const { emir, depoAyar: depoAyarNext } = depoIsEmriUret(dDepo, satis, now)
-      const depoIslemleri = [...dDepo.depoIslemleri, emir]
+      const depoIslemleri = [...(d.depoIslemleri ?? []), paket.emir]
       const customers = d.customers.map((m) => {
         if (m.id !== teklif.musteriId) return m
         const bakiye = musteriAcikBakiye(yeniSatislar, d.tahsilatlar, m.id)
@@ -1157,31 +1320,31 @@ export function CrmProvider({ children }: { children: ReactNode }) {
               id: newId(),
               tarih: now,
               tur: 'teslimat' as const,
-              baslik: `Depo: ${emir.depoFisNo}`,
-              aciklama: `${satis.satisNo} kuyruğa alındı.`,
+              baslik: `Depo: ${paket.emir.depoFisNo}`,
+              aciklama: `${paket.satis.satisNo} kuyruğa alındı.`,
             },
             {
               id: newId(),
               tarih: now,
               tur: 'siparis' as const,
-              baslik: `Satış: ${satis.satisNo}`,
+              baslik: `Satış: ${paket.satis.satisNo}`,
               aciklama: `Teklif ${teklif.teklifNo} dönüşümü.`,
             },
             ...m.hareketler,
           ],
         }
       })
-      queueMicrotask(() => bildirDepoYeni(emir.depoFisNo))
+      queueMicrotask(() => bildirDepoYeni(paket.emir.depoFisNo))
       const dOut = {
         ...d,
-        belgeAyar: ayar,
+        belgeAyar: paket.belgeAyar,
         teklifler,
         satislar: yeniSatislar,
         salesOrders: yeniSalesOrders,
         stockReservations: yeniStockReservations,
         customers,
         depoIslemleri,
-        depoAyar: depoAyarNext,
+        depoAyar: paket.depoAyarNext,
       }
       return {
         ...dOut,
@@ -1190,6 +1353,88 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     })
     return sonuc
   }, [])
+
+  const hizliSatisTamamla = useCallback(
+    (
+      input: { musteriId: string; kalemler: TeklifKalem[] },
+    ): { satis: Satis; depoIsEmriId: string } | null => {
+      let sonuc: { satis: Satis; depoIsEmriId: string } | null = null
+      setData((d) => {
+        const paket = satisKuyrukPaketiOlustur(
+          d,
+          {
+            musteriId: input.musteriId,
+            teklifId: null,
+            kalemler: input.kalemler,
+            genelIskontoYuzde: 0,
+            kdvOrani: 20,
+            saticiAdi: '',
+            notlar: '',
+            salesOrderSource: 'hizli_satis',
+          },
+          newId,
+        )
+        if (!paket) return d
+        sonuc = { satis: paket.satis, depoIsEmriId: paket.emir.id }
+        const now = paket.satis.createdAt
+        const yeniSatislar = [...d.satislar, paket.satis]
+        const yeniSalesOrders = [...d.salesOrders, paket.salesOrderShadow]
+        const yeniStockReservations = [
+          ...d.stockReservations,
+          ...paket.yeniRezervler,
+        ]
+        const depoIslemleri = [...(d.depoIslemleri ?? []), paket.emir]
+        const customers = d.customers.map((m) => {
+          if (m.id !== input.musteriId) return m
+          const bakiye = musteriAcikBakiye(yeniSatislar, d.tahsilatlar, m.id)
+          return {
+            ...m,
+            updatedAt: now,
+            ozet: {
+              ...m.ozet,
+              sonSatisTarihi: now,
+              sonTeklifTarihi: m.ozet.sonTeklifTarihi,
+              acikBakiye: bakiye,
+            },
+            hareketler: [
+              {
+                id: newId(),
+                tarih: now,
+                tur: 'teslimat' as const,
+                baslik: `Depo: ${paket.emir.depoFisNo}`,
+                aciklama: `${paket.satis.satisNo} kuyruğa alındı.`,
+              },
+              {
+                id: newId(),
+                tarih: now,
+                tur: 'siparis' as const,
+                baslik: `Satış: ${paket.satis.satisNo}`,
+                aciklama: 'Hızlı satış.',
+              },
+              ...m.hareketler,
+            ],
+          }
+        })
+        queueMicrotask(() => bildirDepoYeni(paket.emir.depoFisNo))
+        const dOut = {
+          ...d,
+          belgeAyar: paket.belgeAyar,
+          satislar: yeniSatislar,
+          salesOrders: yeniSalesOrders,
+          stockReservations: yeniStockReservations,
+          customers,
+          depoIslemleri,
+          depoAyar: paket.depoAyarNext,
+        }
+        return {
+          ...dOut,
+          gorevler: vadeGorevleriyleBirlestir(dOut, []),
+        }
+      })
+      return sonuc
+    },
+    [],
+  )
 
   const updateSatis = useCallback((id: string, patch: Partial<Satis>) => {
     setData((d) => {
@@ -1351,9 +1596,13 @@ export function CrmProvider({ children }: { children: ReactNode }) {
           paymentAllocations,
           customers,
         }
+        const dWithWa =
+          onayDurumu === 'onaylandi'
+            ? tahsilatMakbuzKuyrugaEkleIfEligible(dOut, row, newId, now)
+            : dOut
         return {
-          ...dOut,
-          gorevler: vadeGorevleriyleBirlestir(dOut, []),
+          ...dWithWa,
+          gorevler: vadeGorevleriyleBirlestir(dWithWa, []),
         }
       })
       return created
@@ -1399,9 +1648,16 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         now,
       )
       const dOut = { ...d, satislar, tahsilatlar, customers }
+      const tOnayli = { ...t, onayDurumu: 'onaylandi' as const }
+      const dWithWa = tahsilatMakbuzKuyrugaEkleIfEligible(
+        dOut,
+        tOnayli,
+        newId,
+        now,
+      )
       return {
-        ...dOut,
-        gorevler: vadeGorevleriyleBirlestir(dOut, []),
+        ...dWithWa,
+        gorevler: vadeGorevleriyleBirlestir(dWithWa, []),
       }
     })
   }, [])
@@ -1467,7 +1723,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         depoIslemleri: d.depoIslemleri ?? [],
         depoAyar: d.depoAyar ?? varsayilanDepoAyar(),
       }
-      const { emir, depoAyar } = depoIsEmriUret(dDepo, satis, now)
+      const { emir, depoAyar } = depoIsEmriUret(dDepo, satis, now, newId)
       olusan = emir
       const customers = d.customers.map((m) => {
         if (m.id !== satis.musteriId) return m
@@ -1767,6 +2023,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       teklifOnayBaslat,
       teklifOnayAdimiIsle,
       tekliftenSatis,
+      hizliSatisTamamla,
       updateSatis,
       tahsilatEkle,
       finansTahsilatOnayla,
@@ -1795,12 +2052,17 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         ...data.whatsappOtomasyon,
       },
       whatsappKuyruk: data.whatsappKuyruk ?? [],
+      whatsappSiparisTalepleri: data.whatsappSiparisTalepleri ?? [],
       whatsappOtomasyonGuncelle,
       addWhatsappSablon,
       updateWhatsappSablon,
       deleteWhatsappSablon,
       whatsappKuyrugaEkle,
       whatsappKuyrukDurumGuncelle,
+      updateWhatsappSiparisTalebi,
+      whatsappSiparisOnayla,
+      whatsappSiparisReddet,
+      whatsappSiparisOdemeIste,
     }),
     [
       data,
@@ -1851,6 +2113,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       teklifOnayBaslat,
       teklifOnayAdimiIsle,
       tekliftenSatis,
+      hizliSatisTamamla,
       updateSatis,
       tahsilatEkle,
       finansTahsilatOnayla,
@@ -1877,6 +2140,10 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       deleteWhatsappSablon,
       whatsappKuyrugaEkle,
       whatsappKuyrukDurumGuncelle,
+      updateWhatsappSiparisTalebi,
+      whatsappSiparisOnayla,
+      whatsappSiparisReddet,
+      whatsappSiparisOdemeIste,
     ],
   )
 

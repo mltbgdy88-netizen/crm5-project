@@ -10,7 +10,7 @@ import {
   teklifAraToplamKdvHaric,
 } from '../lib/teklifHesap'
 import type { Teklif, TeklifDurum, TeklifKalem } from '../types'
-import { TEKLIF_DURUM_LABEL } from '../types'
+import { MUSTERI_SICAKLIK_LABEL, TEKLIF_DURUM_LABEL } from '../types'
 import {
   crmCard,
   crmGhostBtn,
@@ -69,6 +69,11 @@ function TeklifForm({ teklifBas }: { teklifBas: Teklif }) {
       sablonId: draft.sablonId,
       onayAdimlari: draft.onayAdimlari,
       revizyonlar: draft.revizyonlar,
+      sicakFirsat: draft.sicakFirsat,
+      kapanisOlasiligiYuzde: Math.max(
+        0,
+        Math.min(100, Math.round(draft.kapanisOlasiligiYuzde)),
+      ),
     })
   }
 
@@ -580,6 +585,83 @@ function TeklifForm({ teklifBas }: { teklifBas: Teklif }) {
         </div>
 
         <div className="space-y-4">
+          <div className={`${crmCard} space-y-4 p-4`}>
+            <h3 className="text-sm font-semibold text-crm-text">Satış akışı</h3>
+            <p className="text-xs text-crm-muted">
+              Sıcak fırsat ve kapanış olasılığı teklif kaydında tutulur; kaydet ile
+              kalıcı olur.
+            </p>
+            {musteri ? (
+              <p className="text-xs text-crm-muted">
+                Müşteri kartı sıcaklığı:{' '}
+                <span className="font-medium text-crm-text">
+                  {MUSTERI_SICAKLIK_LABEL[musteri.sicaklik]}
+                </span>
+              </p>
+            ) : null}
+            <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-900/80">
+                Sıcak fırsat
+              </p>
+              <label className="mt-2 flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={draft.sicakFirsat}
+                  onChange={(e) =>
+                    setDraft((d) => ({ ...d, sicakFirsat: e.target.checked }))
+                  }
+                  className="rounded border-crm-border"
+                />
+                <span className="text-sm text-crm-text">
+                  Bu teklif sıcak fırsat olarak işaretlensin
+                </span>
+              </label>
+              {musteri ? (
+                <button
+                  type="button"
+                  className={`${crmGhostBtn} mt-2 text-xs`}
+                  onClick={() =>
+                    setDraft((d) => ({
+                      ...d,
+                      sicakFirsat: musteri.sicaklik === 'sicak',
+                    }))
+                  }
+                >
+                  Müşteri sıcaklığına göre işaretle
+                </button>
+              ) : null}
+            </div>
+            <div className="rounded-xl border border-crm-border bg-[#f8fbfc] p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-crm-muted">
+                Kapanış olasılığı
+              </p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-[#1f6f78]">
+                %{draft.kapanisOlasiligiYuzde}
+              </p>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                className="mt-2 w-full accent-[#237078]"
+                value={draft.kapanisOlasiligiYuzde}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    kapanisOlasiligiYuzde: Number(e.target.value),
+                  }))
+                }
+              />
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#eef3f7]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#2a7f88] to-[#7cb9ff]"
+                  style={{
+                    width: `${Math.max(2, draft.kapanisOlasiligiYuzde)}%`,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
           <div className={`${crmCard} sticky top-4 p-4`}>
             <h3 className="text-sm font-semibold text-crm-muted">Toplamlar</h3>
             <p className="mt-2 text-sm">

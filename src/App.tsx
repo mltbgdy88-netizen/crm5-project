@@ -12,6 +12,7 @@ import { MusteriDetay } from './pages/MusteriDetay'
 import { Urunler } from './pages/Urunler'
 import { Teklifler } from './pages/Teklifler'
 import { TeklifDuzenle } from './pages/TeklifDuzenle'
+import { HizliSatis } from './pages/HizliSatis'
 import { SatisArsivi } from './pages/SatisArsivi'
 import { SatisHedefleri } from './pages/SatisHedefleri'
 import { Finans } from './pages/Finans'
@@ -21,8 +22,11 @@ import { DepoPanel } from './pages/DepoPanel'
 import { DepoIsEmriDetay } from './pages/DepoIsEmriDetay'
 import { DepoArsivi } from './pages/DepoArsivi'
 import { WhatsAppMerkezi } from './pages/WhatsAppMerkezi'
+import { WhatsappSiparisler } from './pages/WhatsappSiparisler'
+import { WhatsappSiparisDetay } from './pages/WhatsappSiparisDetay'
 import { Gorevler } from './pages/Gorevler'
 import { YapayZekaPanel } from './pages/YapayZekaPanel'
+import { SesliAsistan } from './pages/SesliAsistan'
 import { EntegrasyonMerkezi } from './pages/EntegrasyonMerkezi'
 import { KurumsalYonetim } from './pages/KurumsalYonetim'
 import { SaasMerkezi } from './pages/SaasMerkezi'
@@ -61,10 +65,14 @@ export default function App() {
             <Route path="urunler" element={<Urunler />} />
             <Route path="teklifler" element={<Teklifler />} />
             <Route path="teklifler/:id" element={<TeklifDuzenle />} />
+            <Route path="hizli-satis" element={<HizliSatis />} />
             <Route path="satis-arsivi" element={<SatisArsivi />} />
             <Route path="satis-hedefleri" element={<SatisHedefleri />} />
+            <Route path="whatsapp-siparisler/:id" element={<WhatsappSiparisDetay />} />
+            <Route path="whatsapp-siparisler" element={<WhatsappSiparisler />} />
             <Route path="gorevler" element={<Gorevler />} />
             <Route path="yapay-zeka" element={<YapayZekaPanel />} />
+            <Route path="sesli-asistan" element={<SesliAsistan />} />
             <Route
               path="entegrasyon"
               element={<Navigate to="/ayarlar/entegrasyon" replace />}

@@ -385,6 +385,10 @@ export type Teklif = {
   sablonId: string | null
   onayAdimlari: TeklifOnayAdimi[]
   revizyonlar: TeklifRevizyon[]
+  /** Satış akışı: temsilcinin işaretlediği sıcak fırsat (müşteri sıcaklığından bağımsız). */
+  sicakFirsat: boolean
+  /** Tahmini kapanış olasılığı %0–100. */
+  kapanisOlasiligiYuzde: number
 }
 
 export type TeklifSablon = {
@@ -640,6 +644,39 @@ export type WhatsappKuyrukKaydi = {
   kaynak: 'crm_el' | 'otomasyon'
 }
 
+/** Köprü / manuel girişle oluşan WhatsApp sipariş talebi (onay öncesi). */
+export type WhatsappSiparisDurumu =
+  | 'bekliyor'
+  | 'onaylandi'
+  | 'reddedildi'
+  | 'iptal'
+
+export type WhatsappSiparisTalebi = {
+  id: string
+  createdAt: string
+  /** Şimdilik yalnızca WhatsApp kanalı */
+  kaynak: 'whatsapp'
+  hedefTelefon: string
+  musteriId: string | null
+  hamMetin: string
+  kalemler: TeklifKalem[]
+  durum: WhatsappSiparisDurumu
+  not: string
+  /**
+   * İç kullanıcı “Ödeme iste” işaretlediğinde doldurulur (ISO).
+   * Gerçek ödeme linki / mesaj gönderimi bu sürümde yok.
+   */
+  odemeIstendiAt: string | null
+}
+
+export const WHATSAPP_SIPARIS_DURUM_LABEL: Record<WhatsappSiparisDurumu, string> =
+  {
+    bekliyor: 'Bekliyor',
+    onaylandi: 'Onaylandı',
+    reddedildi: 'Reddedildi',
+    iptal: 'İptal',
+  }
+
 export const WHATSAPP_SABLON_TUR_LABEL: Record<WhatsappSablonTur, string> = {
   satis_fis: 'Satış / fiş',
   tahsilat_makbuz: 'Tahsilat / makbuz',
@@ -791,6 +828,8 @@ export type CrmData = {
   whatsappSablonlar: WhatsappSablon[]
   whatsappOtomasyon: WhatsappOtomasyonAyar
   whatsappKuyruk: WhatsappKuyrukKaydi[]
+  /** WhatsApp üzerinden gelen sipariş talepleri (iç onay öncesi). */
+  whatsappSiparisTalepleri: WhatsappSiparisTalebi[]
   gorevler: Gorev[]
   gorevAyar: GorevAyar
 }

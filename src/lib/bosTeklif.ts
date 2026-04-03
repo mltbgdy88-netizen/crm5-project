@@ -16,5 +16,7 @@ export function bosTeklifOmurgasi(
     sablonId: null,
     onayAdimlari: [],
     revizyonlar: [],
+    sicakFirsat: false,
+    kapanisOlasiligiYuzde: 45,
   }
 }

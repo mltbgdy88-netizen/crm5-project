@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCrm } from '../context/CrmContext'
-import { TEKLIF_DURUM_LABEL } from '../types'
+import { TEKLIF_DURUM_LABEL, type Teklif } from '../types'
 import {
   crmInput,
   crmLabel,
@@ -14,6 +14,35 @@ import { Modal } from '../components/Modal'
 import { PageShell } from '../components/PageShell'
 import { tutarFormatla } from '../lib/format'
 import { kdvBol, teklifAraToplamKdvHaric } from '../lib/teklifHesap'
+
+type TeklifSiralama = 'guncel' | 'sicak_once' | 'kapanis_azalan'
+
+function teklifleriSirala(liste: Teklif[], mod: TeklifSiralama): Teklif[] {
+  const kopya = [...liste]
+  const t = (a: Teklif) => new Date(a.updatedAt).getTime()
+  const kapanis = (a: Teklif) =>
+    Math.max(0, Math.min(100, Math.round(a.kapanisOlasiligiYuzde)))
+  if (mod === 'guncel') {
+    kopya.sort((a, b) => t(b) - t(a))
+    return kopya
+  }
+  if (mod === 'sicak_once') {
+    kopya.sort((a, b) => {
+      const sf = Number(b.sicakFirsat) - Number(a.sicakFirsat)
+      if (sf !== 0) return sf
+      const kp = kapanis(b) - kapanis(a)
+      if (kp !== 0) return kp
+      return t(b) - t(a)
+    })
+    return kopya
+  }
+  kopya.sort((a, b) => {
+    const kp = kapanis(b) - kapanis(a)
+    if (kp !== 0) return kp
+    return t(b) - t(a)
+  })
+  return kopya
+}
 
 export function Teklifler() {
   const navigate = useNavigate()
@@ -31,14 +60,12 @@ export function Teklifler() {
   const [sablonAd, setSablonAd] = useState('')
   const [sablonNot, setSablonNot] = useState('')
   const [ayarModal, setAyarModal] = useState(false)
+  const [teklifSiralama, setTeklifSiralama] =
+    useState<TeklifSiralama>('guncel')
 
   const sirali = useMemo(
-    () =>
-      [...teklifler].sort(
-        (a, b) =>
-          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-      ),
-    [teklifler],
+    () => teklifleriSirala(teklifler, teklifSiralama),
+    [teklifler, teklifSiralama],
   )
 
   function hizliTeklif() {
@@ -99,6 +126,20 @@ export function Teklifler() {
           >
             Yeni teklif
           </button>
+          <div className="min-w-[200px] sm:min-w-[240px]">
+            <label className={crmLabel}>Liste sıralaması</label>
+            <select
+              className={crmInput}
+              value={teklifSiralama}
+              onChange={(e) =>
+                setTeklifSiralama(e.target.value as TeklifSiralama)
+              }
+            >
+              <option value="guncel">Güncel</option>
+              <option value="sicak_once">Sıcak önce</option>
+              <option value="kapanis_azalan">Kapanış % (yüksek → düşük)</option>
+            </select>
+          </div>
         </div>
       }
     >
@@ -110,6 +151,12 @@ export function Teklifler() {
               <th className="px-4 py-3">Müşteri</th>
               <th className="px-4 py-3">Temsilci</th>
               <th className="px-4 py-3">Durum</th>
+              <th
+                className="px-4 py-3 text-center"
+                title="Sıcak fırsat rozeti ve tahmini kapanış olasılığı (%)"
+              >
+                Satış akışı
+              </th>
               <th className="px-4 py-3 text-right">Tutar</th>
               <th className="px-4 py-3 text-right">İşlem</th>
             </tr>
@@ -118,7 +165,7 @@ export function Teklifler() {
             {sirali.length === 0 ? (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="px-4 py-12 text-center text-crm-muted"
                 >
                   Teklif yok. Müşteri seçip hızlı teklif oluşturun.
@@ -147,6 +194,20 @@ export function Teklifler() {
                     </td>
                     <td className="px-4 py-3 text-crm-muted">
                       {TEKLIF_DURUM_LABEL[t.durum]}
+                    </td>
+                    <td className="px-4 py-3 text-center text-xs text-crm-muted">
+                      <div className="flex flex-col items-center gap-1">
+                        {t.sicakFirsat ? (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                            Sıcak
+                          </span>
+                        ) : (
+                          <span className="text-crm-muted">—</span>
+                        )}
+                        <span className="tabular-nums">
+                          %{t.kapanisOlasiligiYuzde}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-right font-medium tabular-nums">
                       {tutarFormatla(genelToplam)}

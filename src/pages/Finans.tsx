@@ -312,13 +312,27 @@ export function Finans() {
                 <p className="font-medium text-crm-text">
                   Faturalanmamış satış uyarısı ({faturalanmamis.length})
                 </p>
+                <p className="mt-2">
+                  <Link
+                    to="/satis-arsivi?fatura=bekliyor"
+                    className="font-medium text-[#237078] underline-offset-2 hover:underline"
+                  >
+                    Satış arşivinde faturalanmamışları listele →
+                  </Link>
+                </p>
                 <ul className="mt-2 max-h-28 overflow-auto text-crm-muted">
-                  {faturalanmamis.slice(0, 6).map((s) => (
-                    <li key={s.id}>
-                      {s.satisNo} ·{' '}
-                      {tarihFormatla(s.createdAt)}
-                    </li>
-                  ))}
+                  {faturalanmamis.slice(0, 6).map((s) => {
+                    const mu = customers.find((c) => c.id === s.musteriId)
+                    return (
+                      <li key={s.id}>
+                        <span className="font-mono text-crm-text">
+                          {s.satisNo}
+                        </span>
+                        {' · '}
+                        {mu?.unvan ?? '—'} · {tarihFormatla(s.createdAt)}
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             )}
@@ -510,6 +524,21 @@ export function Finans() {
                   <div className="rounded-lg border border-crm-border bg-crm-canvas/60 px-3 py-2.5 text-xs">
                     <p className="font-semibold text-crm-text">
                       Seçili satış: {secilenSatis.satisNo}
+                    </p>
+                    <p className="mt-1.5 text-crm-muted">
+                      <span className="font-medium text-crm-text">Fatura:</span>{' '}
+                      {secilenSatis.faturalandi ? (
+                        <span className="text-emerald-800">Faturalandı</span>
+                      ) : (
+                        <span className="text-amber-900">Bekliyor</span>
+                      )}
+                      {' · '}
+                      <Link
+                        to="/satis-arsivi?fatura=bekliyor"
+                        className="text-[#237078] underline-offset-2 hover:underline"
+                      >
+                        Arşivde faturalanmamışlar
+                      </Link>
                     </p>
                     <div className="mt-2 grid gap-3 sm:grid-cols-2">
                       <div>

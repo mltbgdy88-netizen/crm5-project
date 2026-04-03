@@ -15,9 +15,12 @@ import type {
   Musteri,
   Satis,
   TahsilatFisi,
+  TeklifKalem,
   WhatsappKuyrukKaydi,
   WhatsappOtomasyonAyar,
   WhatsappSablon,
+  WhatsappSiparisDurumu,
+  WhatsappSiparisTalebi,
   WhatsappSablonTur,
   Gorev,
   GorevDurum,
@@ -211,6 +214,85 @@ function addGunUtc(iso: string, gun: number): string {
   return d.toISOString()
 }
 
+const WS_SIPARIS_DURUMLAR = new Set<WhatsappSiparisDurumu>([
+  'bekliyor',
+  'onaylandi',
+  'reddedildi',
+  'iptal',
+])
+
+function normalizeWhatsappSiparisKalem(o: unknown): TeklifKalem | null {
+  if (!o || typeof o !== 'object') return null
+  const x = o as Record<string, unknown>
+  const id = typeof x.id === 'string' && x.id.trim() ? x.id.trim() : null
+  const urunId =
+    typeof x.urunId === 'string' && x.urunId.trim() ? x.urunId.trim() : null
+  if (!id || !urunId) return null
+  const miktar = Number(x.miktar)
+  const birimFiyat = Number(x.birimFiyat)
+  const iskontoYuzde = Number(x.iskontoYuzde)
+  if (!Number.isFinite(miktar) || miktar <= 0) return null
+  if (!Number.isFinite(birimFiyat)) return null
+  if (!Number.isFinite(iskontoYuzde)) return null
+  return {
+    id,
+    urunId,
+    miktar,
+    birimFiyat,
+    iskontoYuzde,
+    manuelFiyat: Boolean(x.manuelFiyat),
+    satirNotu: typeof x.satirNotu === 'string' ? x.satirNotu : '',
+  }
+}
+
+function normalizeWhatsappSiparisTalebi(
+  o: unknown,
+): WhatsappSiparisTalebi | null {
+  if (!o || typeof o !== 'object') return null
+  const x = o as Record<string, unknown>
+  const id = typeof x.id === 'string' && x.id.trim() ? x.id.trim() : null
+  const createdAt =
+    typeof x.createdAt === 'string' && x.createdAt ? x.createdAt : null
+  if (!id || !createdAt) return null
+  if (x.kaynak !== 'whatsapp') return null
+  const durumRaw = x.durum
+  if (typeof durumRaw !== 'string' || !WS_SIPARIS_DURUMLAR.has(durumRaw as WhatsappSiparisDurumu)) {
+    return null
+  }
+  const durum = durumRaw as WhatsappSiparisDurumu
+  let musteriId: string | null = null
+  if (x.musteriId === null || x.musteriId === undefined) {
+    musteriId = null
+  } else if (typeof x.musteriId === 'string') {
+    musteriId = x.musteriId.trim() || null
+  } else {
+    return null
+  }
+  const kHam = Array.isArray(x.kalemler) ? x.kalemler : []
+  const kalemler = kHam
+    .map((k) => normalizeWhatsappSiparisKalem(k))
+    .filter((k): k is TeklifKalem => k !== null)
+  let odemeIstendiAt: string | null = null
+  if (typeof x.odemeIstendiAt === 'string') {
+    odemeIstendiAt = x.odemeIstendiAt.trim() || null
+  } else if (x.odemeIstendiAt !== null && x.odemeIstendiAt !== undefined) {
+    return null
+  }
+
+  return {
+    id,
+    createdAt,
+    kaynak: 'whatsapp',
+    hedefTelefon: String(x.hedefTelefon ?? ''),
+    musteriId,
+    hamMetin: String(x.hamMetin ?? ''),
+    kalemler,
+    durum,
+    not: typeof x.not === 'string' ? x.not : '',
+    odemeIstendiAt,
+  }
+}
+
 /** Tarayıcı yerel depolama anahtarı (sürüm ile uyumluluk için sabit). */
 const YEREL_ANAHTAR = 'crm5-data-v1'
 
@@ -240,6 +322,7 @@ const bos: CrmData = {
   whatsappSablonlar: varsayilanWhatsappSablonlari(),
   whatsappOtomasyon: varsayilanWhatsappOtomasyon(),
   whatsappKuyruk: [],
+  whatsappSiparisTalepleri: [],
   gorevler: [],
   gorevAyar: varsayilanGorevAyar(),
 }
@@ -395,6 +478,13 @@ function normalize(
     .map((x) => normalizeWhatsappKuyruk(x))
     .filter((x): x is WhatsappKuyrukKaydi => x !== null)
 
+  const wsSipHam = Array.isArray(raw.whatsappSiparisTalepleri)
+    ? raw.whatsappSiparisTalepleri
+    : []
+  const whatsappSiparisTalepleri: WhatsappSiparisTalebi[] = wsSipHam
+    .map((x) => normalizeWhatsappSiparisTalebi(x))
+    .filter((x): x is WhatsappSiparisTalebi => x !== null)
+
   const gorevHam = Array.isArray(raw.gorevler) ? raw.gorevler : []
   const gorevler: Gorev[] = gorevHam
     .map((x) => normalizeGorev(x))
@@ -474,6 +564,7 @@ function normalize(
     whatsappSablonlar,
     whatsappOtomasyon,
     whatsappKuyruk,
+    whatsappSiparisTalepleri,
     gorevler,
     gorevAyar,
   }

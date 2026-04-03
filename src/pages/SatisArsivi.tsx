@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useCrm } from '../context/CrmContext'
 import {
   aktifRezervToplamiUrunIcin,
@@ -36,6 +36,8 @@ export function SatisArsivi() {
     depoIslemleri,
     satisiDepoyaGonder,
   } = useCrm()
+  const [searchParams] = useSearchParams()
+  const sadeceFaturaBekliyor = searchParams.get('fatura') === 'bekliyor'
   const [acikSatisId, setAcikSatisId] = useState<string | null>(null)
   const siparisSatisIdIle = useMemo(() => {
     const m = new Map<string, SalesOrder>()
@@ -122,6 +124,11 @@ export function SatisArsivi() {
     [satislar],
   )
 
+  const gorunenSatislar = useMemo(() => {
+    if (!sadeceFaturaBekliyor) return sirali
+    return sirali.filter((s) => !s.faturalandi)
+  }, [sirali, sadeceFaturaBekliyor])
+
   return (
     <div className="space-y-6">
       <div>
@@ -132,6 +139,35 @@ export function SatisArsivi() {
           omurgası özeti açılır (varsa). Açık özet içinde stok rezervi ve teslim
           fişi bilgisi yalnızca okunur gösterge olarak yer alır.
         </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-crm-muted">Fatura:</span>
+          <Link
+            to="/satis-arsivi"
+            className={`rounded-lg border px-3 py-1.5 font-medium transition ${
+              !sadeceFaturaBekliyor
+                ? 'border-[#237078] bg-[#e8f5f6] text-[#1a5c63]'
+                : 'border-crm-border bg-white text-crm-muted hover:bg-[#fafbfc]'
+            }`}
+          >
+            Tümü
+          </Link>
+          <Link
+            to="/satis-arsivi?fatura=bekliyor"
+            className={`rounded-lg border px-3 py-1.5 font-medium transition ${
+              sadeceFaturaBekliyor
+                ? 'border-amber-400 bg-amber-50 text-amber-950'
+                : 'border-crm-border bg-white text-crm-muted hover:bg-[#fafbfc]'
+            }`}
+          >
+            Yalnızca faturalanmamış
+          </Link>
+        </div>
+        {sadeceFaturaBekliyor ? (
+          <p className="mt-2 text-xs text-crm-muted">
+            Fatura sütununda “Bekliyor” olan satışlar listelenir; işaretleyerek
+            faturalandı olarak kaydedebilirsiniz.
+          </p>
+        ) : null}
       </div>
 
       <div className={crmTableWrap}>
@@ -146,7 +182,12 @@ export function SatisArsivi() {
               <th className="px-4 py-3">Vade</th>
               <th className="px-4 py-3 text-right">Ödenen</th>
               <th className="px-4 py-3">Ödeme</th>
-              <th className="px-4 py-3 text-center">Fatura</th>
+              <th
+                className="px-4 py-3 text-center"
+                title="Fatura durumu: işaretleyerek faturalandı kaydedin"
+              >
+                Fatura
+              </th>
               <th className="px-4 py-3 text-right">Toplam</th>
               <th className="px-4 py-3">Depo</th>
             </tr>
@@ -161,8 +202,18 @@ export function SatisArsivi() {
                   Satış yok. Teklif ekranından “Satış oluştur” kullanın.
                 </td>
               </tr>
+            ) : gorunenSatislar.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={11}
+                  className="px-4 py-12 text-center text-crm-muted"
+                >
+                  Bu filtreye uygun satış yok (tüm satışlar faturalandı
+                  görünüyor).
+                </td>
+              </tr>
             ) : (
-              sirali.map((s) => {
+              gorunenSatislar.map((s) => {
                 const m = customers.find((c) => c.id === s.musteriId)
                 const depoAktif = depoIslemleri.find(
                   (d) =>
@@ -234,15 +285,37 @@ export function SatisArsivi() {
                       {s.odemeDurumu === 'tamam' && 'Kapandı'}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <input
-                        type="checkbox"
-                        checked={s.faturalandi}
-                        onChange={(e) =>
-                          updateSatis(s.id, { faturalandi: e.target.checked })
-                        }
-                        title="Faturalandı"
-                        aria-label="Faturalandı"
-                      />
+                      <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:justify-center sm:gap-2">
+                        <input
+                          type="checkbox"
+                          checked={s.faturalandi}
+                          onChange={(e) =>
+                            updateSatis(s.id, {
+                              faturalandi: e.target.checked,
+                            })
+                          }
+                          title={
+                            s.faturalandi
+                              ? 'Faturalandı — işareti kaldırırsanız bekliyor olur'
+                              : 'Faturalandı olarak işaretle'
+                          }
+                          aria-label={
+                            s.faturalandi
+                              ? 'Faturalandı, işareti kaldır'
+                              : 'Faturalandı olarak işaretle'
+                          }
+                          className="rounded border-crm-border"
+                        />
+                        <span
+                          className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            s.faturalandi
+                              ? 'bg-emerald-100 text-emerald-900'
+                              : 'bg-amber-100 text-amber-950'
+                          }`}
+                        >
+                          {s.faturalandi ? 'Faturalandı' : 'Bekliyor'}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-right font-medium tabular-nums">
                       {tutarFormatla(s.genelToplam)}

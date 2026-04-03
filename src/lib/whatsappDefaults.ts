@@ -50,5 +50,14 @@ export function varsayilanWhatsappSablonlari(): WhatsappSablon[] {
       sira: 3,
       aktif: true,
     },
+    {
+      id: 'ws-tahsilat-makbuz',
+      ad: 'Tahsilat makbuzu',
+      tur: 'tahsilat_makbuz',
+      govde:
+        'Merhaba {{musteri}}, {{tutar}} tutarındaki tahsilatınız için makbuz: {{belge}}. İyi günler.',
+      sira: 4,
+      aktif: true,
+    },
   ]
 }

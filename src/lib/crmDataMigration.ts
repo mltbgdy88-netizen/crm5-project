@@ -1,4 +1,19 @@
-import type { CrmData, CrmDataMeta } from '../types'
+import type { CrmData, CrmDataMeta, Teklif } from '../types'
+
+function clampKapanisOlasiligi(v: unknown): number {
+  const n = Number(v)
+  if (Number.isNaN(n)) return 45
+  return Math.max(0, Math.min(100, Math.round(n)))
+}
+
+function migrateTeklif(t: Teklif): Teklif {
+  const raw = t as Teklif & { sicakFirsat?: boolean; kapanisOlasiligiYuzde?: number }
+  return {
+    ...t,
+    sicakFirsat: typeof raw.sicakFirsat === 'boolean' ? raw.sicakFirsat : false,
+    kapanisOlasiligiYuzde: clampKapanisOlasiligi(raw.kapanisOlasiligiYuzde),
+  }
+}
 
 /** Mevcut persistence şema sürümü (meta + normalize sözleşmesi). */
 export const CRM_SCHEMA_VERSION_CURRENT = 1
@@ -59,6 +74,10 @@ export function migrateCrmDataAfterLoad(data: CrmData): CrmData {
         schemaVersion: CRM_SCHEMA_VERSION_CURRENT,
       },
     }
+  }
+  d = {
+    ...d,
+    teklifler: d.teklifler.map(migrateTeklif),
   }
   return d
 }

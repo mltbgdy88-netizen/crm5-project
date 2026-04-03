@@ -31,6 +31,7 @@ export const APP_NAV_GROUPS: AppNavGroup[] = [
     label: 'Satış ve müşteri',
     items: [
       { to: '/teklifler', label: 'Teklif ve satış', modul: 'teklif' },
+      { to: '/hizli-satis', label: 'Hızlı satış', modul: 'teklif' },
       { to: '/musteriler', label: 'Müşteriler', modul: 'musteri' },
       { to: '/satis-arsivi', label: 'Siparişler', modul: 'satis' },
       { to: '/satis-hedefleri', label: 'Hedefler', modul: 'satis' },
@@ -59,8 +60,14 @@ export const APP_NAV_GROUPS: AppNavGroup[] = [
         label: 'WhatsApp',
         modul: 'whatsapp',
       },
+      {
+        to: '/whatsapp-siparisler',
+        label: 'WhatsApp siparişleri',
+        modul: 'whatsapp',
+      },
       { to: '/gorevler', label: 'Görevler', modul: 'gorev' },
       { to: '/yapay-zeka', label: 'Yardımcılar', modul: 'yapay_zeka' },
+      { to: '/sesli-asistan', label: 'Sesli asistan', modul: 'yapay_zeka' },
       { to: '/kesfet', label: 'Tüm modüller', modul: 'ana_sayfa', end: true },
       {
         to: '/project-meter',
