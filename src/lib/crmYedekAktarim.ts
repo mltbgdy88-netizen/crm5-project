@@ -1,3 +1,4 @@
+import { DEMO_SEED } from '../data/demoSeed'
 import { crmDisaAktarJson, crmIceAktarJson } from './persistence'
 
 /** Tam CRM verisini JSON dosyası olarak indirir. */
@@ -40,4 +41,18 @@ export async function crmYedekIceAktarDosyadan(
   }
   window.location.reload()
   return 'tamam'
+}
+
+/**
+ * Yerleşik `DEMO_SEED` paketini yedek içe aktarımı ile aynı yola yazar:
+ * `crmIceAktarJson` → normalize + `veriKaydet`.
+ * Çağıran; güvenlik onaylarını UI’da vermeli; bu fonksiyon sessiz uygular.
+ */
+export function crmDemoSeedUygula(): { ok: boolean; hata?: string } {
+  try {
+    const kopya: unknown = JSON.parse(JSON.stringify(DEMO_SEED))
+    return crmIceAktarJson(kopya)
+  } catch (e) {
+    return { ok: false, hata: e instanceof Error ? e.message : String(e) }
+  }
 }

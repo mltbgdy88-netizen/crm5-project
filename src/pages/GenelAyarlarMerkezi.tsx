@@ -277,7 +277,7 @@ export function GenelAyarlarMerkezi() {
               name="durumBildirimi"
               defaultChecked={gorevAyar.durumBildirimi}
             />
-            Görev durumu değişince tarayıcı bildirimi (demo)
+            Görev durumu değişince tarayıcı bildirimi
           </label>
           <button type="submit" className={crmPrimaryBtn}>
             Kaydet

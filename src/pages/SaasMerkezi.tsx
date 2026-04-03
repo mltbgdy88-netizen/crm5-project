@@ -39,8 +39,8 @@ type Sekme =
   | 'izleme'
 
 const ORNEK_LOG = [
-  { t: '2025-03-27T10:00:00Z', m: 'auth', d: 'tenant demo · oturum açıldı' },
-  { t: '2025-03-27T10:02:00Z', m: 'sync', d: 'stok çekme job tamam (demo)' },
+  { t: '2025-03-27T10:00:00Z', m: 'auth', d: 'Kiracı oturumu açıldı' },
+  { t: '2025-03-27T10:02:00Z', m: 'sync', d: 'Stok senkron görevi tamamlandı' },
 ]
 
 export function SaasMerkezi() {
@@ -98,15 +98,14 @@ export function SaasMerkezi() {
       <div>
         <h1 className={crmPageTitle}>SaaS, kurulum ve ölçeklenebilirlik</h1>
         <p className={crmPageDesc}>
-          Yatırımcı perspektifinde <strong>çok kiracılı SaaS</strong>, paketler,
-          kotalar ve kurulum deneyimi. Bu sürüm <strong>yerel demo</strong>{' '}
-          gösterir; üretimde barındırma, veritabanı ve faturalama entegrasyonu
-          devreye alınır.
+          <strong>Çok kiracılı SaaS</strong> planı: paketler, kotalar ve kurulum akışı.
+          Bu sürüm yerelde çalışır; üretimde barındırma, veritabanı ve faturalama ayrıca
+          bağlanır.
         </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {tab('strateji', 'Strateji §14')}
+        {tab('strateji', 'Strateji özeti')}
         {tab('mimari', 'Mimari')}
         {tab('tenant', 'Tenant & plan')}
         {tab('paket', 'Modül & kota')}
@@ -118,9 +117,7 @@ export function SaasMerkezi() {
       {sekme === 'strateji' && (
         <div className={`${crmCard} overflow-hidden`}>
           <div className="border-b border-crm-border bg-[#fafbfc] px-5 py-4">
-            <h2 className="text-base font-semibold text-crm-text">
-              §14 Kapsam özeti
-            </h2>
+            <h2 className="text-base font-semibold text-crm-text">Kapsam özeti</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
@@ -195,7 +192,7 @@ export function SaasMerkezi() {
                 onChange={(e) =>
                   setS((d) => ({ ...d, altDomain: e.target.value }))
                 }
-                placeholder="ornek"
+                placeholder="firma"
               />
               <p className="mt-1 text-xs text-crm-muted">
                 Üretimde:{' '}
@@ -300,7 +297,7 @@ export function SaasMerkezi() {
         <div className="space-y-6">
           <div className={`${crmCard} p-5`}>
             <h2 className="text-base font-semibold text-crm-text">
-              Kullanım kotaları (örnek doluluk)
+              Kullanım kotaları
             </h2>
             <div className="mt-4 grid gap-4 md:grid-cols-3">
               <div>
@@ -490,7 +487,7 @@ export function SaasMerkezi() {
           </button>
           {s.sihirbazTamam && (
             <p className="text-sm font-medium text-[#2e7d52]">
-              Kurulum tamamlandı (demo).
+              Kurulum tamamlandı.
             </p>
           )}
         </div>
@@ -524,8 +521,8 @@ export function SaasMerkezi() {
             </label>
           </div>
           <p className="text-xs text-crm-muted">
-            <strong>Yedekleme durumu (demo):</strong> son yedek = manuel indirme;
-            bulutta otomatik yedek üretim ortamında etkinleştirilir.
+            <strong>Yedekleme:</strong> Bu kurulumda son yedek genelde manuel indirmedir;
+            üretimde zamanlanmış ve bulut yedekleme etkinleştirilebilir.
           </p>
         </div>
       )}
@@ -534,7 +531,7 @@ export function SaasMerkezi() {
         <div className="grid gap-4 lg:grid-cols-2">
           <div className={crmTableWrap}>
             <div className={`${crmTableHead} px-4 py-2 text-sm font-semibold`}>
-              Tenant bazlı log (örnek)
+              Kiracı günlüğü (örnek kayıtlar)
             </div>
             <table className="w-full text-xs">
               <tbody>
@@ -550,10 +547,10 @@ export function SaasMerkezi() {
           </div>
           <div className={`${crmCard} p-5`}>
             <h3 className="text-sm font-semibold text-crm-text">
-              Performans (örnek)
+              Performans göstergeleri
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-crm-muted">
-              <li>API p95 gecikme: 120 ms (demo)</li>
+              <li>API p95 gecikme: 120 ms (gösterim)</li>
               <li>İş kuyruğu derinliği: 0</li>
               <li>Hata oranı (24s): %0.01</li>
             </ul>
@@ -576,7 +573,7 @@ export function SaasMerkezi() {
             setS(saasVarsayilan())
           }}
         >
-          SaaS ayarlarını sıfırla (demo)
+          SaaS ayarlarını sıfırla
         </button>
       </div>
     </div>
